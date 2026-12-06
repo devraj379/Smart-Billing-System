@@ -1,30 +1,12 @@
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import QenzioBrand from "./QenzioBrand";
 
 function Navbar() {
-    const location = useLocation();
     const navigate = useNavigate();
 
     const userName = localStorage.getItem("userName");
     const userRole = localStorage.getItem("userRole");
-
-    const getPageTitle = (pathname) => {
-        if (pathname === "/dashboard") return "📊 Dashboard Overview";
-        if (pathname === "/products") return "📦 Product Catalog";
-        if (pathname === "/products/add") return "➕ Add New Product";
-        if (pathname.startsWith("/products/edit")) return "✏️ Edit Product";
-        if (pathname === "/customers") return "👥 Customer Management";
-        if (pathname === "/inventory") return "📋 Inventory & Stock Audit";
-        if (pathname === "/billing") return "🧾 Point of Sale (POS) Billing";
-        if (pathname === "/bills") return "📄 Invoices & Sales History";
-        if (pathname.includes("/receipt")) return "🖨️ Thermal Receipt";
-        if (pathname.startsWith("/invoice")) return "📑 Tax Invoice";
-        if (pathname === "/payments") return "💳 Payment Settlements";
-        if (pathname === "/reports") return "📈 Analytics & Reports";
-        if (pathname === "/users") return "⚙️ Staff & User Management";
-        return "Smart Billing Management";
-    };
 
     const handleLogout = () => {
         localStorage.clear();
@@ -44,11 +26,9 @@ function Navbar() {
             <div className="navbar-left">
                 <QenzioBrand
                     variant="dark"
-                    size="sm"
+                    size="md"
                     onClick={() => navigate("/dashboard")}
                 />
-                <span className="navbar-brand-divider" aria-hidden="true" />
-                <h3>{getPageTitle(location.pathname)}</h3>
             </div>
 
             <div className="navbar-right">

@@ -268,13 +268,6 @@ body.sidebar-collapsed .dashboard-main {
     min-width: 0;
 }
 
-.navbar-brand-divider {
-    width: 1px;
-    height: 24px;
-    background: #bae6fd;
-    flex-shrink: 0;
-}
-
 .navbar-left h3 {
     margin: 0;
     font-size: 20px;
