@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
-import QenzioBrand from "./QenzioBrand";
 import "../styles/Layout.css";
 
 function Sidebar() {
@@ -31,16 +30,6 @@ function Sidebar() {
     return (
         <aside className={`sidebar${collapsed ? " collapsed" : ""}`}>
             <div className="sidebar-top-bar">
-                <div className="sidebar-header">
-                    <QenzioBrand
-                        variant="light"
-                        compact={collapsed}
-                        size="sm"
-                        onClick={() => navigate("/dashboard")}
-                    />
-                    {!collapsed && <p>Smart Billing System</p>}
-                </div>
-
                 <button
                     type="button"
                     className="sidebar-minimize-btn"
@@ -51,21 +40,6 @@ function Sidebar() {
                     {collapsed ? <FiChevronsRight /> : <FiChevronsLeft />}
                 </button>
             </div>
-
-                <div className="sidebar-role-wrapper">
-                    <span
-                        className={`sidebar-role-badge ${isAdmin ? "admin" : "cashier"}`}
-                        title={isAdmin ? "Admin Console" : "Cashier Desk"}
-                    >
-                        {collapsed
-                            ? isAdmin
-                                ? "🛡️"
-                                : "💼"
-                            : isAdmin
-                              ? "🛡️ ADMIN CONSOLE"
-                              : "💼 CASHIER DESK"}
-                    </span>
-                </div>
 
                 <nav className="sidebar-nav">
                     <NavLink

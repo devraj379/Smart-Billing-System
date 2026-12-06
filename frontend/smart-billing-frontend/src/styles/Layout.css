@@ -47,16 +47,13 @@ body.sidebar-collapsed .dashboard-main {
 
 .sidebar-top-bar {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 14px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 16px;
 }
 
 .sidebar.collapsed .sidebar-top-bar {
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    justify-content: center;
 }
 
 .sidebar-header {
