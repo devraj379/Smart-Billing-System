@@ -1,0 +1,660 @@
+{
+  "info": {
+    "name": "Smart Billing System API",
+    "description": "Comprehensive Postman Collection for testing all REST API endpoints of the Smart Billing System, including JWT Authentication, Products, Barcodes, Inventory, Customers, Billing, Payments, Reports, and Users.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.environment.set(\"token\", jsonData.token);",
+                  "    pm.environment.set(\"userId\", jsonData.userId);",
+                  "    pm.environment.set(\"userRole\", jsonData.role);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@smartbilling.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login - Cashier",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cashier@smartbilling.com\",\n  \"password\": \"Cashier@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "Get Category By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/categories/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Stationery & Office\",\n  \"description\": \"Notebooks, pens, registers, and office supplies\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Stationery & Office Supplies\",\n  \"description\": \"Updated stationery category\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/categories/99",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "99"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            }
+          }
+        },
+        {
+          "name": "Get Product By Barcode",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/barcode/890103000001",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "barcode", "890103000001"]
+            }
+          }
+        },
+        {
+          "name": "Get Product By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "1"]
+            }
+          }
+        },
+        {
+          "name": "Search Products by Name",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/search?name=Rice",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "search"],
+              "query": [{ "key": "name", "value": "Rice" }]
+            }
+          }
+        },
+        {
+          "name": "Get Low Stock Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/low-stock?quantity=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "low-stock"],
+              "query": [{ "key": "quantity", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dark Fantasy Choco Fills 300g\",\n  \"sku\": \"SNAK-DAR-003\",\n  \"barcode\": \"890103000099\",\n  \"category\": { \"id\": 4 },\n  \"price\": 120.00,\n  \"gst\": 18.00,\n  \"discount\": 10.00,\n  \"discountType\": \"PERCENTAGE\",\n  \"quantity\": 50,\n  \"reorderLevel\": 10,\n  \"description\": \"Molten chocolate filled premium cookies\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"India Gate Basmati Rice 5kg (Super Aged)\",\n  \"sku\": \"GROC-RIC-001\",\n  \"barcode\": \"890103000001\",\n  \"category\": { \"id\": 1 },\n  \"price\": 460.00,\n  \"gst\": 5.00,\n  \"discount\": 25.00,\n  \"discountType\": \"FIXED\",\n  \"quantity\": 45,\n  \"reorderLevel\": 10,\n  \"description\": \"Aged premium long-grain aromatic basmati rice\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/products/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Customers",
+      "item": [
+        {
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"]
+            }
+          }
+        },
+        {
+          "name": "Get Customer By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/customers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Search Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/customers/search?name=Rahul",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "search"],
+              "query": [{ "key": "name", "value": "Rahul" }]
+            }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kavita Sundaram\",\n  \"phone\": \"9855566778\",\n  \"email\": \"kavita@example.com\",\n  \"address\": \"45 Temple Road, Chennai\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"]
+            }
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"phone\": \"9811122334\",\n  \"email\": \"rahul.sharma.updated@example.com\",\n  \"address\": \"Flat 302, Palm Grove, MG Road, Bengaluru - 560001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "2"]
+            }
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/customers/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Billing & Checkout",
+      "item": [
+        {
+          "name": "Create New Bill (Checkout)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 2,\n  \"userId\": 1,\n  \"discount\": 10.00,\n  \"paymentMethod\": \"UPI\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    },\n    {\n      \"productId\": 8,\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bills",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills"]
+            }
+          }
+        },
+        {
+          "name": "Get All Bills",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/bills",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills"]
+            }
+          }
+        },
+        {
+          "name": "Get Bill By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/bills/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Bill By Invoice Number",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/bills/invoice/INV-20261115-0001",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills", "invoice", "INV-20261115-0001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Payments",
+      "item": [
+        {
+          "name": "Get All Payments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payments",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments"]
+            }
+          }
+        },
+        {
+          "name": "Get Payment By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Payments By Bill ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payments/bill/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "bill", "1"]
+            }
+          }
+        },
+        {
+          "name": "Filter Payments By Method (UPI)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payments/method/UPI",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "method", "UPI"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Inventory Management",
+      "item": [
+        {
+          "name": "Get All Inventory Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/inventory",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory"]
+            }
+          }
+        },
+        {
+          "name": "Receive Stock (Stock-In)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 20,\n  \"reference\": \"PO-2026-NOV-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/stock-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "stock-in"]
+            }
+          }
+        },
+        {
+          "name": "Adjust Stock (Physical Count)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 55,\n  \"reference\": \"AUDIT_CORRECTION_SHELF_2\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/adjustment",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "adjustment"]
+            }
+          }
+        },
+        {
+          "name": "Get Inventory By Product",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "product", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Inventory By Type",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/inventory/type/STOCK_IN",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "type", "STOCK_IN"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Dashboard & Reports",
+      "item": [
+        {
+          "name": "Get Dashboard Summary KPIs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Get Dashboard Sales Overview (7-day trend)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/sales",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "sales"]
+            }
+          }
+        },
+        {
+          "name": "Daily Sales Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales/daily",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales", "daily"]
+            }
+          }
+        },
+        {
+          "name": "Monthly Sales Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales/monthly",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales", "monthly"]
+            }
+          }
+        },
+        {
+          "name": "Top Selling Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/products/top-selling",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "products", "top-selling"]
+            }
+          }
+        },
+        {
+          "name": "Sales Report by Date Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales/range?startDate=2026-11-01&endDate=2026-11-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales", "range"],
+              "query": [
+                { "key": "startDate", "value": "2026-11-01" },
+                { "key": "endDate", "value": "2026-11-30" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. User & Staff Management",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Get User By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get User By Email",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/email/admin@smartbilling.com",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "email", "admin@smartbilling.com"]
+            }
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Suresh Kumar\",\n  \"email\": \"suresh@smartbilling.com\",\n  \"password\": \"Cashier@456\",\n  \"role\": \"CASHIER\",\n  \"phone\": \"9876543212\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Suresh Kumar (Senior)\",\n  \"email\": \"suresh@smartbilling.com\",\n  \"role\": \"CASHIER\",\n  \"phone\": \"9876543299\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "2"]
+            }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/users/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "999"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+.receipt-page {
+    min-height: 100vh;
+    background: #f3f4f6;
+    padding: 25px;
+}
+
+.receipt-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.receipt-actions button {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.thermal-receipt {
+    width: 80mm;
+    max-width: 100%;
+    margin: 0 auto;
+    background: white;
+    padding: 10px;
+    box-sizing: border-box;
+    color: #111;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+}
+
+.receipt-store {
+    text-align: center;
+}
+
+.receipt-store h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.receipt-store p {
+    margin: 2px 0;
+}
+
+.receipt-title {
+    text-align: center;
+    font-weight: 700;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.receipt-info {
+    line-height: 1.6;
+}
+
+.receipt-line {
+    white-space: nowrap;
+    overflow: hidden;
+    margin: 7px 0;
+}
+
+.receipt-row {
+    display: grid;
+    grid-template-columns: 1fr 35px 75px;
+    gap: 5px;
+}
+
+.receipt-heading {
+    font-weight: 700;
+    border-bottom: 1px dotted #111;
+    padding-bottom: 4px;
+}
+
+.receipt-item {
+    margin-top: 6px;
+}
+
+.item-name {
+    overflow-wrap: anywhere;
+}
+
+.item-details {
+    margin-left: 4px;
+    padding: 3px 0 5px;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.receipt-summary > div {
+    display: flex;
+    justify-content: space-between;
+    margin: 5px 0;
+}
+
+.receipt-total {
+    border-top: 1px dotted #111;
+    border-bottom: 1px dotted #111;
+    padding: 7px 0;
+    margin-top: 8px !important;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.receipt-payment {
+    line-height: 1.6;
+}
+
+.receipt-footer {
+    text-align: center;
+    margin-top: 18px;
+}
+
+.receipt-footer p {
+    margin: 4px 0;
+    font-weight: 600;
+}
+
+.receipt-footer small {
+    display: block;
+    margin-top: 8px;
+}
+
+.receipt-loading {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media print {
+
+    @page {
+        size: 80mm auto;
+        margin: 0;
+    }
+
+    html,
+    body {
+        width: 80mm;
+        margin: 0;
+        padding: 0;
+        background: white;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .receipt-page {
+        padding: 0;
+        min-height: auto;
+        background: white;
+    }
+
+    .thermal-receipt {
+        width: 80mm;
+        max-width: none;
+        margin: 0;
+        padding: 3mm;
+        box-shadow: none;
+    }
+}

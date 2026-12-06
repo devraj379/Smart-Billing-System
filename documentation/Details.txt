@@ -1,0 +1,184 @@
+================================================================================
+SMART BILLING & POINT OF SALE (POS) SYSTEM - SPECIFICATION & ARCHITECTURE
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+The Smart Billing System is an enterprise-grade retail POS (Point of Sale) and 
+inventory management solution designed for retail stores, supermarkets, and 
+garment boutiques. It provides high-speed barcode scanning checkout, automated 
+stock deduction, GST taxation calculations, multi-channel payment recording, 
+thermal receipt & invoice generation, inventory audits, and sales intelligence.
+
+Tech Stack:
+- Backend: Java 17, Spring Boot 3+, Spring Security (Stateless JWT), Spring Data JPA,
+           Hibernate ORM, MySQL 8.0, Lombok, Jakarta Validation.
+- Frontend: React 19, React Router v7, Bootstrap 5, Axios, Recharts,
+            ZXing Barcode Scanner (@zxing/browser, @zxing/library), React Icons.
+- Database: MySQL 8.0+ / MariaDB 10.5+ (Database name: smart_billing_db).
+
+================================================================================
+2. SYSTEM ARCHITECTURE & COMPONENTS
+================================================================================
+
+A. Client-Side (React Application):
+   - Auth Layer: Axios interceptor attaching Bearer JWT tokens to requests,
+     handling 401 expiration and localStorage management.
+   - Protected Routing: Role-aware route guards protecting administrative views.
+   - Point of Sale (POS): Physical USB barcode scanner support + Integrated WebRTC 
+     Camera barcode scanner powered by ZXing library.
+   - Thermal Printer Receipt: 80mm POS slip view with automatic print triggers.
+   - Tax Invoice: Full A4 printable format with GST breakdown and customer details.
+   - Visual Dashboards: Real-time charts rendered with Recharts (daily sales,
+     top-selling products, category distributions).
+
+B. Server-Side (Spring Boot REST Application):
+   - Security: OncePerRequestFilter extracting Bearer JWTs, validating signatures
+     and claims, populating Spring Security Context with ROLE_ADMIN or ROLE_CASHIER.
+   - Controllers: RESTful endpoints following standard HTTP methods and status codes.
+   - Service Layer: Transactional business services managing ACID guarantees 
+     across cart checkout, stock deductions, and audit logging.
+   - Repositories: Spring Data JPA interfaces with custom JPQL aggregate queries.
+   - Database Migration / Auto-Seed: Hibernate update mode + DataInitializer
+     seeding initial admin, cashiers, categories, products, and customers.
+
+================================================================================
+3. DATABASE SCHEMA & ENTITIES
+================================================================================
+
+1. users:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - name (VARCHAR 100)
+   - email (VARCHAR 150 UNIQUE)
+   - password (VARCHAR 255 BCrypt hashed)
+   - role (VARCHAR 20: ADMIN, CASHIER)
+   - phone (VARCHAR 15)
+   - created_at (DATETIME)
+
+2. categories:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - name (VARCHAR 100 UNIQUE)
+   - description (VARCHAR 255)
+
+3. products:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - name (VARCHAR 150)
+   - sku (VARCHAR 50 UNIQUE)
+   - barcode (VARCHAR 100 UNIQUE)
+   - category_id (BIGINT FK -> categories.id)
+   - price (DECIMAL 10,2)
+   - gst (DECIMAL 5,2)
+   - discount (DECIMAL 10,2)
+   - discount_type (VARCHAR 20: NONE, PERCENTAGE, FIXED)
+   - quantity (INT)
+   - reorder_level (INT)
+   - description (VARCHAR 255)
+   - created_at (DATETIME)
+
+4. customers:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - name (VARCHAR 100)
+   - phone (VARCHAR 15)
+   - email (VARCHAR 150)
+   - address (VARCHAR 255)
+   - created_at (DATETIME)
+
+5. bills:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - invoice_number (VARCHAR 50 UNIQUE)
+   - customer_id (BIGINT FK -> customers.id, NULLABLE)
+   - user_id (BIGINT FK -> users.id)
+   - subtotal (DECIMAL 10,2)
+   - discount (DECIMAL 10,2)
+   - gst_amount (DECIMAL 10,2)
+   - total_amount (DECIMAL 10,2)
+   - payment_status (VARCHAR 20: PAID, PENDING, CANCELLED)
+   - bill_date (DATETIME)
+
+6. bill_items:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - bill_id (BIGINT FK -> bills.id)
+   - product_id (BIGINT FK -> products.id)
+   - quantity (INT)
+   - original_price (DECIMAL 10,2)
+   - discount (DECIMAL 10,2)
+   - discount_type (VARCHAR 20)
+   - discount_amount (DECIMAL 10,2)
+   - price (DECIMAL 10,2)
+   - gst (DECIMAL 5,2)
+   - total (DECIMAL 10,2)
+
+7. payments:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - bill_id (BIGINT FK -> bills.id)
+   - payment_method (VARCHAR 20: CASH, UPI, CARD, OTHER)
+   - amount (DECIMAL 10,2)
+   - payment_date (DATETIME)
+   - status (VARCHAR 20: COMPLETED)
+
+8. inventory:
+   - id (BIGINT PK AUTO_INCREMENT)
+   - product_id (BIGINT FK -> products.id)
+   - quantity (INT)
+   - type (VARCHAR 30: STOCK_IN, SALE, ADJUSTMENT)
+   - reference (VARCHAR 100)
+   - created_at (DATETIME)
+
+================================================================================
+4. BUSINESS RULES & TAX CALCULATIONS
+================================================================================
+
+A. Product-Level Discounts:
+   - NONE: Unit Price = Original Price
+   - PERCENTAGE: Discount Amount = Original Price * (Discount% / 100)
+                 Unit Price = Original Price - Discount Amount
+   - FIXED: Discount Amount = Fixed Discount (in Rupees)
+            Unit Price = Original Price - Discount Amount
+
+B. Line Item Total & GST Calculation:
+   - Item Subtotal = Unit Price * Quantity
+   - Item GST Amount = Item Subtotal * (GST% / 100)
+   - Line Item Total = Item Subtotal + Item GST Amount
+
+C. Bill Total & Overall Discount:
+   - Bill Subtotal = Sum of all Item Subtotals
+   - Total GST Amount = Sum of all Item GST Amounts
+   - Bill Total = Bill Subtotal - Overall Bill Discount + Total GST Amount
+
+D. Inventory Atomic Decrement:
+   - When a bill is finalized, the system ensures stock >= requested quantity.
+   - Product stock is decremented immediately within the @Transactional boundary.
+   - An audit row is persisted in the `inventory` table with type 'SALE'.
+
+================================================================================
+5. USER ROLES & ACCESS CONTROL
+================================================================================
+
+- ADMIN:
+  * Full unrestricted system access.
+  * Product creation, editing, deleting, category management.
+  * Inventory adjustments and stock-in.
+  * Staff & User management (create, update, delete cashiers/admins).
+  * Sales reports and revenue analytics.
+
+- CASHIER:
+  * POS Billing counter access.
+  * Barcode scanning and cart checkout.
+  * Customer lookup and customer creation.
+  * Viewing bill history and printing thermal receipts / A4 tax invoices.
+  * Viewing products and payment history.
+  * Blocked from deleting products, adjusting inventory, or managing users.
+
+================================================================================
+6. DEFAULT CREDENTIALS
+================================================================================
+
+Administrator:
+- Email:    admin@smartbilling.com
+- Password: Admin@123
+- Role:     ADMIN
+
+Cashier:
+- Email:    cashier@smartbilling.com
+- Password: Cashier@123
+- Role:     CASHIER
