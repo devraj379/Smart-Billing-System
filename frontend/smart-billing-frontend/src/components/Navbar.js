@@ -1,5 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import QenzioBrand from "./QenzioBrand";
 
 function Navbar() {
     const location = useLocation();
@@ -41,6 +42,12 @@ function Navbar() {
     return (
         <div className="navbar">
             <div className="navbar-left">
+                <QenzioBrand
+                    variant="dark"
+                    size="sm"
+                    onClick={() => navigate("/dashboard")}
+                />
+                <span className="navbar-brand-divider" aria-hidden="true" />
                 <h3>{getPageTitle(location.pathname)}</h3>
             </div>
 

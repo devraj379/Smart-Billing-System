@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
+import QenzioBrand from "./QenzioBrand";
 import "../styles/Layout.css";
 
 function Sidebar() {
@@ -31,16 +32,13 @@ function Sidebar() {
         <aside className={`sidebar${collapsed ? " collapsed" : ""}`}>
             <div className="sidebar-top-bar">
                 <div className="sidebar-header">
-                    {collapsed ? (
-                        <div className="sidebar-brand-mini" title="Smart Billing System">
-                            SB
-                        </div>
-                    ) : (
-                        <>
-                            <h2>Smart Billing</h2>
-                            <p>Management System</p>
-                        </>
-                    )}
+                    <QenzioBrand
+                        variant="light"
+                        compact={collapsed}
+                        size="sm"
+                        onClick={() => navigate("/dashboard")}
+                    />
+                    {!collapsed && <p>Smart Billing System</p>}
                 </div>
 
                 <button

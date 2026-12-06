@@ -7,10 +7,10 @@ import {
     FiEyeOff,
     FiArrowRight,
     FiAlertCircle,
-    FiCheckCircle,
-    FiFileText
+    FiCheckCircle
 } from "react-icons/fi";
 import api from "../services/api";
+import QenzioBrand from "../components/QenzioBrand";
 import "../styles/Login.css";
 
 function Login() {
@@ -60,8 +60,8 @@ function Login() {
                 {/* Left Sea-Blue Brand Showcase */}
                 <div className="login-brand-panel">
                     <div className="login-brand-top">
-                        <div className="login-logo-badge">
-                            <FiFileText />
+                        <div style={{ marginBottom: "22px" }}>
+                            <QenzioBrand variant="light" size="lg" />
                         </div>
                         <h1 className="login-brand-title">Smart Billing System</h1>
                         <p className="login-brand-subtitle">
