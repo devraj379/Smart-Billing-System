@@ -353,7 +353,7 @@
 /* Reference-Style Bordered KPI Stat Cards */
 .dashboard-cards {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
     width: 100%;
 }
@@ -365,7 +365,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     border: 1px solid #bae6fd;
     box-shadow: 0 3px 12px rgba(2, 132, 199, 0.05);
     min-width: 0;
@@ -412,7 +412,7 @@
 
 .dashboard-card h2 {
     margin: 0;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 800;
     color: #0f172a;
     text-align: right;
@@ -518,12 +518,13 @@
     overflow-x: auto;
 }
 
-.bills-table {
+.dashboard-bills-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: auto;
 }
 
-.bills-table th {
+.dashboard-bills-table th {
     text-align: left;
     padding: 11px 12px;
     font-size: 11.5px;
@@ -532,16 +533,17 @@
     color: #64748b;
     background: #f0f9ff;
     border-bottom: 1px solid #bae6fd;
+    white-space: nowrap;
 }
 
-.bills-table td {
+.dashboard-bills-table td {
     padding: 12px;
     border-bottom: 1px solid #f1f5f9;
     font-size: 13.5px;
     color: #0f172a;
 }
 
-.bills-table tbody tr:hover {
+.dashboard-bills-table tbody tr:hover {
     background: #f8fafc;
 }
 
@@ -636,12 +638,6 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1280px) {
-    .dashboard-cards {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 1050px) {
     .workspace-layout {
         grid-template-columns: 1fr;

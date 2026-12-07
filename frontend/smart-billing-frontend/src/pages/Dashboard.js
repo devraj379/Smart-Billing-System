@@ -508,7 +508,7 @@ const Dashboard = () => {
                                     </div>
                                 ) : (
                                     <div className="bills-table-container">
-                                        <table className="bills-table">
+                                        <table className="dashboard-bills-table">
                                             <thead>
                                                 <tr>
                                                     <th>Invoice</th>
