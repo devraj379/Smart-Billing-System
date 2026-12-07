@@ -446,12 +446,18 @@ const Billing = () => {
             const hasPreviousCamera = availableCameras.some(
                 (cam) => cam.deviceId === selectedCameraId
             );
-            const preferredBackCamera = availableCameras.find((cam) =>
-                /back|rear|environment/i.test(cam.label || "")
-            );
+            const preferredCamera =
+                availableCameras.find((cam) =>
+                    /back|rear|environment/i.test(cam.label || "")
+                ) ||
+                availableCameras.find(
+                    (cam) =>
+                        cam.label && !/virtual/i.test(cam.label)
+                ) ||
+                availableCameras[0];
             const initialCameraId = hasPreviousCamera
                 ? selectedCameraId
-                : (preferredBackCamera || availableCameras[0]).deviceId || "";
+                : preferredCamera.deviceId || "";
 
             setSelectedCameraId(initialCameraId);
             setScannerOpen(true);
