@@ -6,6 +6,8 @@ import React, {
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import AutoRefreshControl from "../components/AutoRefreshControl";
+import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 
 import "../styles/Payments.css";
@@ -45,16 +47,20 @@ const Payments = () => {
 
     useEffect(() => {
 
-        loadPayments();
+        loadPayments(false);
 
     }, []);
 
+    useAutoRefresh(() => {
+        loadPayments(true);
+    });
 
-    const loadPayments = async () => {
+
+    const loadPayments = async (silent = false) => {
 
         try {
 
-            setLoading(true);
+            if (!silent) setLoading(true);
             setError("");
 
             const response =
@@ -516,7 +522,7 @@ const Payments = () => {
 
                     {/* Header */}
 
-                    <div className="payments-header">
+                    <div className="payments-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "15px", flexWrap: "wrap" }}>
 
                         <div>
 
@@ -530,6 +536,8 @@ const Payments = () => {
                             </p>
 
                         </div>
+
+                        <AutoRefreshControl onRefresh={() => loadPayments(false)} refreshing={loading} />
 
                     </div>
 

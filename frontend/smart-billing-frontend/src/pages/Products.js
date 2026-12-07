@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import AutoRefreshControl from "../components/AutoRefreshControl";
+import useAutoRefresh from "../hooks/useAutoRefresh";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
@@ -38,9 +40,17 @@ const Products = () => {
     // ==============================
 
     useEffect(() => {
-        fetchProducts();
+        fetchProducts(false);
         fetchCategories();
     }, []);
+
+    useAutoRefresh(
+        () => {
+            fetchProducts(true);
+            fetchCategories();
+        },
+        { pauseWhen: showCategoryModal }
+    );
 
     const fetchCategories = async () => {
         try {
@@ -52,11 +62,11 @@ const Products = () => {
     };
 
 
-    const fetchProducts = async () => {
+    const fetchProducts = async (silent = false) => {
 
         try {
 
-            setLoading(true);
+            if (!silent) setLoading(true);
 
             setError("");
 
@@ -334,7 +344,15 @@ const Products = () => {
 
                         </div>
 
-                        <div style={{ display: "flex", gap: "10px" }}>
+                        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                            <AutoRefreshControl
+                                onRefresh={() => {
+                                    fetchProducts(false);
+                                    fetchCategories();
+                                }}
+                                refreshing={loading}
+                            />
+
                             <button
                                 className="add-product-button"
                                 style={{ background: "#059669" }}

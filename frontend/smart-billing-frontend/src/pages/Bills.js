@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import AutoRefreshControl from "../components/AutoRefreshControl";
+import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 
 import "../styles/Bills.css";
@@ -19,14 +21,18 @@ const Bills = () => {
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
     useEffect(() => {
-        loadBills();
+        loadBills(false);
     }, []);
 
-    const loadBills = async () => {
+    useAutoRefresh(() => {
+        loadBills(true);
+    });
+
+    const loadBills = async (silent = false) => {
 
         try {
 
-            setLoading(true);
+            if (!silent) setLoading(true);
             setError("");
 
             const response =
@@ -200,6 +206,8 @@ const Bills = () => {
 
 
                         <div className="bills-header-actions">
+                            <AutoRefreshControl onRefresh={() => loadBills(false)} refreshing={loading} />
+
                             <button
                                 type="button"
                                 className="bills-export-button"

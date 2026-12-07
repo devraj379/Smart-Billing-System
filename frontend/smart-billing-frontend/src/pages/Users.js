@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import AutoRefreshControl from "../components/AutoRefreshControl";
+import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 import "../styles/Users.css";
 
@@ -30,12 +32,19 @@ const Users = () => {
     });
 
     useEffect(() => {
-        loadUsers();
+        loadUsers(false);
     }, []);
 
-    const loadUsers = async () => {
+    useAutoRefresh(
+        () => {
+            loadUsers(true);
+        },
+        { pauseWhen: showModal }
+    );
+
+    const loadUsers = async (silent = false) => {
         try {
-            setLoading(true);
+            if (!silent) setLoading(true);
             setError("");
             const response = await api.get("/users");
             setUsers(response.data || []);
@@ -202,14 +211,17 @@ const Users = () => {
                             <h1>User & Staff Management</h1>
                             <p>Manage system operators, cashiers, and administrative access</p>
                         </div>
-                        {isAdmin && (
-                            <button
-                                className="btn-add-user"
-                                onClick={handleOpenAddModal}
-                            >
-                                <span>+</span> Add New Staff / User
-                            </button>
-                        )}
+                        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                            <AutoRefreshControl onRefresh={() => loadUsers(false)} refreshing={loading} />
+                            {isAdmin && (
+                                <button
+                                    className="btn-add-user"
+                                    onClick={handleOpenAddModal}
+                                >
+                                    <span>+</span> Add New Staff / User
+                                </button>
+                            )}
+                        </div>
                     </div>
 
                     {!isAdmin && (

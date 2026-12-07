@@ -3,6 +3,11 @@
 }
 
 .inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
     margin-bottom: 25px;
 }
 
@@ -336,6 +341,7 @@
     display: flex;
     gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .adjust-stock-button {
