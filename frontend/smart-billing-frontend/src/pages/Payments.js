@@ -219,39 +219,59 @@ const Payments = () => {
                     .toLowerCase();
 
 
-            return payments.filter(
-                (payment) => {
+            return payments
+                .filter(
+                    (payment) => {
 
-                    const matchesSearch =
-                        !searchText ||
-                        payment.invoiceNumber
-                            ?.toLowerCase()
-                            .includes(
-                                searchText
+                        const matchesSearch =
+                            !searchText ||
+                            payment.invoiceNumber
+                                ?.toLowerCase()
+                                .includes(
+                                    searchText
+                                );
+
+
+                        const matchesMethod =
+                            methodFilter ===
+                                "ALL" ||
+                            payment.paymentMethod ===
+                                methodFilter;
+
+
+                        const matchesDate =
+                            isDateInRange(
+                                payment
                             );
 
 
-                    const matchesMethod =
-                        methodFilter ===
-                            "ALL" ||
-                        payment.paymentMethod ===
-                            methodFilter;
-
-
-                    const matchesDate =
-                        isDateInRange(
-                            payment
+                        return (
+                            matchesSearch &&
+                            matchesMethod &&
+                            matchesDate
                         );
 
+                    }
+                )
+                .sort((a, b) => {
+
+                    const dateA =
+                        getPaymentDate(a)?.getTime() ||
+                        0;
+                    const dateB =
+                        getPaymentDate(b)?.getTime() ||
+                        0;
+
+                    if (dateB !== dateA) {
+                        return dateB - dateA;
+                    }
 
                     return (
-                        matchesSearch &&
-                        matchesMethod &&
-                        matchesDate
+                        Number(b.paymentId || 0) -
+                        Number(a.paymentId || 0)
                     );
 
-                }
-            );
+                });
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
         }, [
