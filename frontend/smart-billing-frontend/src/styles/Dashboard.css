@@ -122,8 +122,13 @@
     transition: background 0.15s ease;
 }
 
-.calendar-nav-btn:hover {
+.calendar-nav-btn:hover:not(:disabled) {
     background: #e0f2fe;
+}
+
+.calendar-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .calendar-weekdays {
@@ -163,9 +168,17 @@
     transition: all 0.15s ease;
 }
 
-.calendar-day-btn:hover {
+.calendar-day-btn:hover:not(:disabled) {
     background: #e0f2fe;
     border-color: #7dd3fc;
+}
+
+.calendar-day-btn.future,
+.calendar-day-btn:disabled {
+    background: #f8fafc;
+    border-color: #f1f5f9;
+    color: #cbd5e1;
+    cursor: not-allowed;
 }
 
 .calendar-day-btn.today {

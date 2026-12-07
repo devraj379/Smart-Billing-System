@@ -196,6 +196,10 @@ const Dashboard = () => {
     }, [calendarMonth]);
 
     const todayKey = toDateKey(today);
+    const isCurrentOrFutureMonth =
+        calendarMonth.getFullYear() > today.getFullYear() ||
+        (calendarMonth.getFullYear() === today.getFullYear() &&
+            calendarMonth.getMonth() >= today.getMonth());
     const activeOverviewDate = selectedDateKey
         ? new Date(`${selectedDateKey}T00:00:00`)
         : today;
@@ -264,7 +268,9 @@ const Dashboard = () => {
                                         type="button"
                                         className="calendar-nav-btn"
                                         aria-label="Next month"
-                                        onClick={() =>
+                                        disabled={isCurrentOrFutureMonth}
+                                        onClick={() => {
+                                            if (isCurrentOrFutureMonth) return;
                                             setCalendarMonth(
                                                 (prev) =>
                                                     new Date(
@@ -272,8 +278,8 @@ const Dashboard = () => {
                                                         prev.getMonth() + 1,
                                                         1
                                                     )
-                                            )
-                                        }
+                                            );
+                                        }}
                                     >
                                         <FiChevronRight size={15} />
                                     </button>
@@ -291,28 +297,37 @@ const Dashboard = () => {
                                             return <div key={`empty-${idx}`} />;
                                         }
                                         const key = toDateKey(cellDate);
+                                        const isFuture = key > todayKey;
                                         const isToday = key === todayKey;
-                                        const isSelected = selectedDateKey
-                                            ? key === selectedDateKey
-                                            : isToday;
-                                        const hasBills = billDateSet.has(key);
+                                        const isSelected = !isFuture && (
+                                            selectedDateKey
+                                                ? key === selectedDateKey
+                                                : isToday
+                                        );
+                                        const hasBills = !isFuture && billDateSet.has(key);
 
                                         return (
                                             <button
                                                 key={key}
                                                 type="button"
+                                                disabled={isFuture}
                                                 className={`calendar-day-btn${
-                                                    isToday ? " today" : ""
-                                                }${isSelected ? " selected" : ""}`}
-                                                onClick={() =>
+                                                    isFuture ? " future" : ""
+                                                }${isToday ? " today" : ""}${
+                                                    isSelected ? " selected" : ""
+                                                }`}
+                                                onClick={() => {
+                                                    if (isFuture) return;
                                                     setSelectedDateKey((prev) =>
                                                         prev === key ? null : key
-                                                    )
-                                                }
+                                                    );
+                                                }}
                                                 title={
-                                                    hasBills
-                                                        ? `Filter bills for ${key}`
-                                                        : key
+                                                    isFuture
+                                                        ? "Future dates cannot be selected"
+                                                        : hasBills
+                                                          ? `Filter bills for ${key}`
+                                                          : key
                                                 }
                                             >
                                                 {cellDate.getDate()}
