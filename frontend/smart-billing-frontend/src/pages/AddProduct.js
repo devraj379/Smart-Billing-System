@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import BarcodeScannerModal from "../components/BarcodeScannerModal";
+import BarcodeLabelPreview from "../components/BarcodeLabelPreview";
+import { generateUniqueBarcode } from "../utils/barcodeGenerator";
 import api from "../services/api";
 
 import "../styles/AddProduct.css";
@@ -29,17 +32,35 @@ const AddProduct = () => {
     
     const [loading, setLoading] = useState(false);
     const [categoriesLoading, setCategoriesLoading] = useState(true);
+    const [scannerOpen, setScannerOpen] = useState(false);
+    const [existingBarcodes, setExistingBarcodes] = useState(() => new Set());
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
 
     // ==============================
-    // Load Categories
+    // Load Categories & Existing Barcodes
     // ==============================
 
     useEffect(() => {
         fetchCategories();
+        fetchExistingBarcodes();
     }, []);
+
+    const fetchExistingBarcodes = async () => {
+        try {
+            const response = await api.get("/products");
+            const codes = new Set(
+                (response.data || [])
+                    .map((item) => item.barcode?.trim())
+                    .filter(Boolean)
+            );
+            setExistingBarcodes(codes);
+        } catch (err) {
+            // Optional lookup for uniqueness; backend still enforces uniqueness on save
+            console.warn("Unable to preload existing barcodes:", err);
+        }
+    };
 
 
     const fetchCategories = async () => {
@@ -85,6 +106,23 @@ const AddProduct = () => {
             [name]: value
         }));
 
+    };
+
+    const handleGenerateBarcode = () => {
+        setError("");
+        const generated = generateUniqueBarcode(existingBarcodes);
+        setFormData((previous) => ({
+            ...previous,
+            barcode: generated
+        }));
+    };
+
+    const handleScannedBarcode = (decodedText) => {
+        setError("");
+        setFormData((previous) => ({
+            ...previous,
+            barcode: String(decodedText || "").trim()
+        }));
     };
 
 
@@ -162,6 +200,8 @@ const AddProduct = () => {
                 categoryId: "",
                 price: "",
                 gst: "",
+                discount: "",
+                discountType: "NONE",
                 quantity: "",
                 reorderLevel: "",
                 description: ""
@@ -339,14 +379,43 @@ const AddProduct = () => {
                                 Barcode *
                             </label>
 
-                            <input
-                                type="text"
-                                name="barcode"
-                                value={formData.barcode}
-                                onChange={handleChange}
-                                placeholder="Enter barcode"
-                                required
-                            />
+                            <div className="barcode-input-group">
+                                <input
+                                    type="text"
+                                    name="barcode"
+                                    value={formData.barcode}
+                                    onChange={handleChange}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                    placeholder="Enter, scan, or generate barcode"
+                                    required
+                                />
+
+                                <button
+                                    type="button"
+                                    className="barcode-tool-btn scan"
+                                    onClick={() => setScannerOpen(true)}
+                                    title="Scan barcode with camera or image"
+                                >
+                                    📷 Scan
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="barcode-tool-btn generate"
+                                    onClick={handleGenerateBarcode}
+                                    title="Generate a unique barcode if product has none"
+                                >
+                                    ✨ Generate
+                                </button>
+                            </div>
+
+                            <small className="barcode-field-hint">
+                                Type, scan with a USB/camera scanner, or click Generate to create a printable barcode label.
+                            </small>
 
                         </div>
 
@@ -389,6 +458,20 @@ const AddProduct = () => {
                             </select>
 
                         </div>
+
+
+                        {/* Printable Barcode Sticker Preview */}
+
+                        {formData.barcode.trim() && (
+                            <div className="form-group full-width">
+                                <BarcodeLabelPreview
+                                    code={formData.barcode}
+                                    productName={formData.name}
+                                    sku={formData.sku}
+                                    price={formData.price}
+                                />
+                            </div>
+                        )}
 
 
                         {/* Price */}
@@ -585,6 +668,14 @@ const AddProduct = () => {
 
 
                     </form>
+
+                    <BarcodeScannerModal
+                        isOpen={scannerOpen}
+                        onClose={() => setScannerOpen(false)}
+                        onDetected={handleScannedBarcode}
+                        title="Scan Product Barcode"
+                        subtitle="Scan an existing product barcode or upload its barcode image"
+                    />
 
                 </div>
 
