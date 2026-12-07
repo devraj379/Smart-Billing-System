@@ -1,6 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
+import {
+    FiChevronsLeft,
+    FiChevronsRight,
+    FiGrid,
+    FiPackage,
+    FiUsers,
+    FiClipboard,
+    FiShoppingCart,
+    FiFileText,
+    FiCreditCard,
+    FiBarChart2,
+    FiSettings,
+    FiLock,
+    FiLogOut
+} from "react-icons/fi";
 import { logout } from "../utils/auth";
 import "../styles/Layout.css";
 
@@ -29,6 +43,8 @@ function Sidebar() {
     return (
         <aside className={`sidebar${collapsed ? " collapsed" : ""}`}>
             <div className="sidebar-top-bar">
+                {!collapsed && <span className="sidebar-section-title">Navigation</span>}
+
                 <button
                     type="button"
                     className="sidebar-minimize-btn"
@@ -40,125 +56,127 @@ function Sidebar() {
                 </button>
             </div>
 
-                <nav className="sidebar-nav">
+            <nav className="sidebar-nav">
+                <NavLink
+                    to="/dashboard"
+                    title="Dashboard"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiGrid /></span>
+                    <span className="sidebar-label">Dashboard</span>
+                </NavLink>
+
+                <NavLink
+                    to="/billing"
+                    title="Billing (POS)"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiShoppingCart /></span>
+                    <span className="sidebar-label">Billing (POS)</span>
+                </NavLink>
+
+                <NavLink
+                    to="/bills"
+                    title="Bills History"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiFileText /></span>
+                    <span className="sidebar-label">Bills History</span>
+                </NavLink>
+
+                <NavLink
+                    to="/products"
+                    title="Products"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiPackage /></span>
+                    <span className="sidebar-label">Products</span>
+                </NavLink>
+
+                <NavLink
+                    to="/customers"
+                    title="Customers"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiUsers /></span>
+                    <span className="sidebar-label">Customers</span>
+                </NavLink>
+
+                <NavLink
+                    to="/inventory"
+                    title="Inventory"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiClipboard /></span>
+                    <span className="sidebar-label">Inventory</span>
+                </NavLink>
+
+                <NavLink
+                    to="/payments"
+                    title="Payments"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiCreditCard /></span>
+                    <span className="sidebar-label">Payments</span>
+                </NavLink>
+
+                <NavLink
+                    to="/reports"
+                    title="Reports"
+                    className={({ isActive }) =>
+                        isActive ? "sidebar-link active" : "sidebar-link"
+                    }
+                >
+                    <span className="sidebar-icon"><FiBarChart2 /></span>
+                    <span className="sidebar-label">Reports</span>
+                </NavLink>
+
+                {isAdmin ? (
                     <NavLink
-                        to="/dashboard"
-                        title="Dashboard"
+                        to="/users"
+                        title="Staff & Users"
                         className={({ isActive }) =>
                             isActive ? "sidebar-link active" : "sidebar-link"
                         }
                     >
-                        <span className="sidebar-icon">📊</span>
-                        <span className="sidebar-label">Dashboard</span>
+                        <span className="sidebar-icon"><FiSettings /></span>
+                        <span className="sidebar-label">Staff &amp; Users</span>
                     </NavLink>
-
-                    <NavLink
-                        to="/products"
-                        title="Products"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
+                ) : (
+                    <div
+                        className="sidebar-link disabled"
+                        title="Staff management is restricted to Administrators"
                     >
-                        <span className="sidebar-icon">📦</span>
-                        <span className="sidebar-label">Products</span>
-                    </NavLink>
+                        <span className="sidebar-icon"><FiLock /></span>
+                        <span className="sidebar-label">Staff &amp; Users</span>
+                    </div>
+                )}
+            </nav>
 
-                    <NavLink
-                        to="/customers"
-                        title="Customers"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
-                    >
-                        <span className="sidebar-icon">👥</span>
-                        <span className="sidebar-label">Customers</span>
-                    </NavLink>
-
-                    <NavLink
-                        to="/inventory"
-                        title="Inventory"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
-                    >
-                        <span className="sidebar-icon">📋</span>
-                        <span className="sidebar-label">Inventory</span>
-                    </NavLink>
-
-                    <NavLink
-                        to="/billing"
-                        title="Billing (POS)"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
-                    >
-                        <span className="sidebar-icon">🧾</span>
-                        <span className="sidebar-label">Billing (POS)</span>
-                    </NavLink>
-
-                    <NavLink
-                        to="/bills"
-                        title="Bills History"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
-                    >
-                        <span className="sidebar-icon">📄</span>
-                        <span className="sidebar-label">Bills History</span>
-                    </NavLink>
-
-                    <NavLink
-                        to="/payments"
-                        title="Payments"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
-                    >
-                        <span className="sidebar-icon">💳</span>
-                        <span className="sidebar-label">Payments</span>
-                    </NavLink>
-
-                    <NavLink
-                        to="/reports"
-                        title="Reports"
-                        className={({ isActive }) =>
-                            isActive ? "sidebar-link active" : "sidebar-link"
-                        }
-                    >
-                        <span className="sidebar-icon">📈</span>
-                        <span className="sidebar-label">Reports</span>
-                    </NavLink>
-
-                    {isAdmin ? (
-                        <NavLink
-                            to="/users"
-                            title="Staff & Users"
-                            className={({ isActive }) =>
-                                isActive ? "sidebar-link active" : "sidebar-link"
-                            }
-                        >
-                            <span className="sidebar-icon">⚙️</span>
-                            <span className="sidebar-label">Staff &amp; Users</span>
-                        </NavLink>
-                    ) : (
-                        <div
-                            className="sidebar-link disabled"
-                            title="Staff management is restricted to Administrators"
-                        >
-                            <span className="sidebar-icon">🔒</span>
-                            <span className="sidebar-label">Staff &amp; Users</span>
-                        </div>
-                    )}
-                </nav>
-
+            <div className="sidebar-footer">
                 <button
                     className="logout-button"
                     onClick={handleLogout}
-                    title="Logout"
+                    title="Sign Out"
                 >
-                    <span className="sidebar-icon">🚪</span>
-                    <span className="sidebar-label">Logout</span>
+                    <span className="sidebar-icon"><FiLogOut /></span>
+                    <span className="sidebar-label">Sign Out</span>
                 </button>
+            </div>
         </aside>
     );
 }

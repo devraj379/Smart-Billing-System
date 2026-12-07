@@ -1,16 +1,20 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { FiCalendar, FiShield, FiBriefcase } from "react-icons/fi";
 import QenzioBrand from "./QenzioBrand";
-import { logout } from "../utils/auth";
 
 function Navbar() {
     const navigate = useNavigate();
 
-    const userName = localStorage.getItem("userName");
-    const userRole = localStorage.getItem("userRole");
+    const userName = localStorage.getItem("userName") || "User";
+    const userRole = localStorage.getItem("userRole") || "USER";
+    const isAdmin = userRole === "ADMIN";
 
-    const handleLogout = () => {
-        logout(navigate);
+    const getInitials = (name) => {
+        const parts = String(name).trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return "U";
+        if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+        return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
     };
 
     const todayDate = new Date().toLocaleDateString("en-IN", {
@@ -21,51 +25,40 @@ function Navbar() {
     });
 
     return (
-        <div className="navbar">
+        <header className="navbar">
             <div className="navbar-left">
                 <QenzioBrand
                     variant="dark"
-                    size="md"
+                    size="sm"
                     onClick={() => navigate("/dashboard")}
                 />
+                <span className="navbar-tagline-pill">Smart Billing</span>
             </div>
 
             <div className="navbar-right">
-                <div className="navbar-date-badge">
-                    <span>📅</span> {todayDate}
+                <div className="navbar-role-pill">
+                    <span className="navbar-role-dot" />
+                    {isAdmin ? <FiShield size={13} /> : <FiBriefcase size={13} />}
+                    <span>{isAdmin ? "Admin Console" : "Cashier Desk"}</span>
                 </div>
 
-                <div className="user-info">
-                    <div
-                        className="user-avatar"
-                        style={{
-                            background:
-                                userRole === "ADMIN"
-                                    ? "linear-gradient(135deg, #0284c7 0%, #075985 100%)"
-                                    : "linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)"
-                        }}
-                    >
-                        {userName ? userName.charAt(0).toUpperCase() : "U"}
+                <div className="navbar-date-badge">
+                    <FiCalendar size={13} />
+                    <span>{todayDate}</span>
+                </div>
+
+                <div className="user-info" title={`${userName} (${userRole})`}>
+                    <div className="user-avatar">
+                        {getInitials(userName)}
                     </div>
 
                     <div className="user-details">
-                        <strong>{userName || "User"}</strong>
-                        <span className="user-role-status">
-                            <span className="user-status-dot" />
-                            {userRole || "User"}
-                        </span>
+                        <strong>{userName}</strong>
+                        <span className="user-role-status">{userRole}</span>
                     </div>
-
-                    <button
-                        onClick={handleLogout}
-                        title="Logout"
-                        className="navbar-logout-btn"
-                    >
-                        Logout
-                    </button>
                 </div>
             </div>
-        </div>
+        </header>
     );
 }
 
