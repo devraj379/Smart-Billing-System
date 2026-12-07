@@ -354,9 +354,45 @@
     background: #111827;
 }
 
-.scanner-cancel-button {
-    width: 100%;
+.scanner-modal-error {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.scanner-modal-actions {
+    display: flex;
+    gap: 10px;
     margin-top: 15px;
+}
+
+.scanner-image-button {
+    flex: 1;
+    border: 1px solid #0284c7;
+    background: #f0f9ff;
+    color: #0369a1;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.scanner-image-button:hover:not(:disabled) {
+    background: #e0f2fe;
+}
+
+.scanner-image-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.scanner-cancel-button {
+    flex: 1;
     border: none;
     background: #dc2626;
     color: white;
@@ -397,6 +433,7 @@
     height: 30%;
     border: 2px solid white;
     box-sizing: border-box;
+    pointer-events: none;
 }
 
 .scanner-frame span {
@@ -499,6 +536,7 @@
     height: 30%;
     border: 2px solid white;
     box-sizing: border-box;
+    pointer-events: none;
 }
 
 .scanner-frame span {
