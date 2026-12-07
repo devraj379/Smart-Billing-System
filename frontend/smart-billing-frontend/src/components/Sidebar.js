@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
+import { logout } from "../utils/auth";
 import "../styles/Layout.css";
 
 function Sidebar() {
@@ -22,9 +23,7 @@ function Sidebar() {
     };
 
     const handleLogout = () => {
-        localStorage.clear();
-        document.body.classList.remove("sidebar-collapsed");
-        navigate("/login", { replace: true });
+        logout(navigate);
     };
 
     return (

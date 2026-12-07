@@ -24,179 +24,64 @@ import Inventory from "./pages/Inventory";
 import Customers from "./pages/Customers";
 import Users from "./pages/Users";
 
+/**
+ * Evaluates auth token dynamically on each navigation so logging in/out
+ * or using browser Back/Forward never hits a stale token closure.
+ */
+function PublicOnlyRoute({ children }) {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+        return <Navigate to="/dashboard" replace />;
+    }
+
+    return children;
+}
+
+function RootRedirect() {
+    const token = localStorage.getItem("token");
+    return <Navigate to={token ? "/dashboard" : "/login"} replace />;
+}
+
 function App() {
-
-    const token =
-        localStorage.getItem("token");
-
-
     return (
-
         <BrowserRouter>
-
             <Routes>
-
-
-                {/* ====================================
-                    Public Route
-                ==================================== */}
-
+                {/* Public Route */}
                 <Route
                     path="/login"
                     element={
-                        token
-                            ? (
-                                <Navigate
-                                    to="/dashboard"
-                                    replace
-                                />
-                            )
-                            : (
-                                <Login />
-                            )
+                        <PublicOnlyRoute>
+                            <Login />
+                        </PublicOnlyRoute>
                     }
                 />
 
+                {/* Protected Routes */}
+                <Route element={<ProtectedRoute />}>
+                    <Route path="/dashboard" element={<Dashboard />} />
 
-                {/* ====================================
-                    Protected Routes
-                ==================================== */}
+                    <Route path="/products" element={<Products />} />
+                    <Route path="/products/add" element={<AddProduct />} />
+                    <Route path="/products/edit/:id" element={<EditProduct />} />
 
-                <Route
-                    element={<ProtectedRoute />}
-                >
+                    <Route path="/billing" element={<Billing />} />
+                    <Route path="/bills" element={<Bills />} />
+                    <Route path="/bills/:id/receipt" element={<BillReceipt />} />
+                    <Route path="/invoice/:id" element={<Invoice />} />
 
-                    {/* Dashboard */}
-
-                    <Route
-                        path="/dashboard"
-                        element={<Dashboard />}
-                    />
-
-
-                    {/* Products */}
-
-                    <Route
-                        path="/products"
-                        element={<Products />}
-                    />
-
-                    <Route
-                        path="/products/add"
-                        element={<AddProduct />}
-                    />
-
-                    <Route
-                        path="/products/edit/:id"
-                        element={<EditProduct />}
-                    />
-
-
-                    {/* Billing */}
-
-                    <Route
-                        path="/billing"
-                        element={<Billing />}
-                    />
-
-
-                    {/* Bills History */}
-
-                    <Route
-                        path="/bills"
-                        element={<Bills />}
-                    />
-
-
-                    {/* Thermal Bill / Receipt */}
-
-                    <Route
-                        path="/bills/:id/receipt"
-                        element={<BillReceipt />}
-                    />
-
-
-                    {/* Detailed Invoice */}
-
-                    <Route
-                        path="/invoice/:id"
-                        element={<Invoice />}
-                    />
-
-
-                    {/* Payments */}
-
-                    <Route
-                        path="/payments"
-                        element={<Payments />}
-                    />
-
-                     <Route
-                        path="/reports"
-                        element={<Reports />}
-                    />
-
-                    <Route
-                        path="/inventory"
-                        element={<Inventory />}
-                    />
-
-                    {/* Customers */}
-                    <Route
-                        path="/customers"
-                        element={<Customers />}
-                    />
-
-                    {/* Users / Staff */}
-                    <Route
-                        path="/users"
-                        element={<Users />}
-                    />
-
+                    <Route path="/payments" element={<Payments />} />
+                    <Route path="/reports" element={<Reports />} />
+                    <Route path="/inventory" element={<Inventory />} />
+                    <Route path="/customers" element={<Customers />} />
+                    <Route path="/users" element={<Users />} />
                 </Route>
 
-
-                {/* ====================================
-                    Default Route
-                ==================================== */}
-
-                <Route
-                    path="/"
-                    element={
-                        <Navigate
-                            to={
-                                token
-                                    ? "/dashboard"
-                                    : "/login"
-                            }
-                            replace
-                        />
-                    }
-                />
-
-
-                {/* ====================================
-                    Unknown Route
-                ==================================== */}
-
-                <Route
-                    path="*"
-                    element={
-                        <Navigate
-                            to={
-                                token
-                                    ? "/dashboard"
-                                    : "/login"
-                            }
-                            replace
-                        />
-                    }
-                />
-
+                {/* Default & Fallback Routes */}
+                <Route path="/" element={<RootRedirect />} />
+                <Route path="*" element={<RootRedirect />} />
             </Routes>
-
         </BrowserRouter>
-
     );
 }
 

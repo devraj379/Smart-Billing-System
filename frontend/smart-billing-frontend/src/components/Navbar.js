@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import QenzioBrand from "./QenzioBrand";
+import { logout } from "../utils/auth";
 
 function Navbar() {
     const navigate = useNavigate();
@@ -9,9 +10,7 @@ function Navbar() {
     const userRole = localStorage.getItem("userRole");
 
     const handleLogout = () => {
-        localStorage.clear();
-        document.body.classList.remove("sidebar-collapsed");
-        navigate("/login", { replace: true });
+        logout(navigate);
     };
 
     const todayDate = new Date().toLocaleDateString("en-IN", {

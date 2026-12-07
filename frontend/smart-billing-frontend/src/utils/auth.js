@@ -1,9 +1,18 @@
-export function logout() {
+export function clearAuthSession() {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
     localStorage.removeItem("userName");
     localStorage.removeItem("userEmail");
     localStorage.removeItem("userRole");
+    document.body.classList.remove("sidebar-collapsed");
+}
 
-    window.location.href = "/login";
+export function logout(navigate) {
+    clearAuthSession();
+
+    if (typeof navigate === "function") {
+        navigate("/login", { replace: true });
+    } else {
+        window.location.replace("/login");
+    }
 }
