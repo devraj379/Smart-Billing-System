@@ -1,8 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import AutoRefreshControl from "../components/AutoRefreshControl";
-import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 import "../styles/Customers.css";
 
@@ -27,19 +25,12 @@ const Customers = () => {
     });
 
     useEffect(() => {
-        loadCustomers(false);
+        loadCustomers();
     }, []);
 
-    useAutoRefresh(
-        () => {
-            loadCustomers(true);
-        },
-        { pauseWhen: showModal }
-    );
-
-    const loadCustomers = async (silent = false) => {
+    const loadCustomers = async () => {
         try {
-            if (!silent) setLoading(true);
+            setLoading(true);
             setError("");
             const response = await api.get("/customers");
             setCustomers(response.data || []);
@@ -204,8 +195,7 @@ const Customers = () => {
                             <h1>Customer Management</h1>
                             <p>Manage customer profiles, contact info, and customer base</p>
                         </div>
-                        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-                            <AutoRefreshControl onRefresh={() => loadCustomers(false)} refreshing={loading} />
+                        <div style={{ display: "flex", gap: "10px" }}>
                             <button
                                 className="btn-add-customer"
                                 style={{ background: "#059669" }}

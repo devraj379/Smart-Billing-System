@@ -20,7 +20,6 @@ import {
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 
 import "../styles/Billing.css";
@@ -116,17 +115,9 @@ const Billing = () => {
     // ==============================
 
     useEffect(() => {
-        fetchCustomers(false);
+        fetchCustomers();
         fetchProducts();
     }, []);
-
-    useAutoRefresh(
-        () => {
-            fetchCustomers(true);
-            fetchProducts();
-        },
-        { pauseWhen: showCustomerModal || scannerOpen || creatingBill }
-    );
 
     const fetchProducts = async () => {
         try {
@@ -174,11 +165,11 @@ const Billing = () => {
         }
     };
 
-    const fetchCustomers = async (silent = false) => {
+    const fetchCustomers = async () => {
 
         try {
 
-            if (!silent) setLoadingCustomers(true);
+            setLoadingCustomers(true);
 
             const response =
                 await api.get("/customers");

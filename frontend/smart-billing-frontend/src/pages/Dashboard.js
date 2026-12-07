@@ -12,8 +12,6 @@ import {
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import AutoRefreshControl from "../components/AutoRefreshControl";
-import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 
 import "../styles/Dashboard.css";
@@ -51,24 +49,20 @@ const Dashboard = () => {
     // ==============================
 
     useEffect(() => {
-        refreshDashboard(false);
+        refreshDashboard();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    useAutoRefresh(() => {
-        refreshDashboard(true);
-    });
 
 
     // ==============================
     // Fetch Dashboard
     // ==============================
 
-    const fetchDashboard = async (silent = false) => {
+    const fetchDashboard = async () => {
 
         try {
 
-            if (!silent) setLoading(true);
+            setLoading(true);
 
             setError("");
 
@@ -153,9 +147,9 @@ const Dashboard = () => {
     };
 
 
-    const fetchRecentBills = async (silent = false) => {
+    const fetchRecentBills = async () => {
     try {
-        if (!silent) setBillsLoading(true);
+        setBillsLoading(true);
 
         const response = await api.get("/bills");
 
@@ -205,9 +199,9 @@ const Dashboard = () => {
     return `payment-status ${status.toLowerCase()}`;
 };
 
-const fetchLowStockProducts = async (silent = false) => {
+const fetchLowStockProducts = async () => {
     try {
-        if (!silent) setLowStockLoading(true);
+        setLowStockLoading(true);
 
         const response = await api.get(
             "/products/low-stock?quantity=5"
@@ -229,17 +223,17 @@ const fetchLowStockProducts = async (silent = false) => {
     }
 };
 
-const refreshDashboard = async (silent = false) => {
+const refreshDashboard = async () => {
 
     try {
 
-        if (!silent) setRefreshing(true);
+        setRefreshing(true);
 
         await Promise.all([
-            fetchDashboard(silent),
+            fetchDashboard(),
             fetchSalesOverview(),
-            fetchRecentBills(silent),
-            fetchLowStockProducts(silent)
+            fetchRecentBills(),
+            fetchLowStockProducts()
         ]);
 
         setLastUpdated(new Date());
@@ -253,7 +247,7 @@ const refreshDashboard = async (silent = false) => {
 
     } finally {
 
-        if (!silent) setRefreshing(false);
+        setRefreshing(false);
 
     }
 };
@@ -314,23 +308,19 @@ const refreshDashboard = async (silent = false) => {
     </div>
 
 
-    <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-        <AutoRefreshControl />
+    <button
+        className="refresh-button"
+        onClick={refreshDashboard}
+        disabled={refreshing}
+    >
 
-        <button
-            className="refresh-button"
-            onClick={() => refreshDashboard(false)}
-            disabled={refreshing}
-        >
+        {refreshing ? (
+            "Refreshing..."
+        ) : (
+            "↻ Refresh"
+        )}
 
-            {refreshing ? (
-                "Refreshing..."
-            ) : (
-                "↻ Refresh"
-            )}
-
-        </button>
-    </div>
+    </button>
 
 </div>
 

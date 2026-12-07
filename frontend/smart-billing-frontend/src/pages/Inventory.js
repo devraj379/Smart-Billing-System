@@ -6,8 +6,6 @@ import React, {
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import AutoRefreshControl from "../components/AutoRefreshControl";
-import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 
 import "../styles/Inventory.css";
@@ -103,29 +101,21 @@ const Inventory = () => {
 
     useEffect(() => {
 
-        loadInventory(false);
-        loadProducts(false);
+        loadInventory();
+        loadProducts();
 
     }, []);
-
-    useAutoRefresh(
-        () => {
-            loadInventory(true);
-            loadProducts(true);
-        },
-        { pauseWhen: showReceiveStock || showAdjustment }
-    );
 
 
     // ==========================================
     // Load Inventory
     // ==========================================
 
-    const loadInventory = async (silent = false) => {
+    const loadInventory = async () => {
 
         try {
 
-            if (!silent) setLoading(true);
+            setLoading(true);
             setError("");
 
             const response =
@@ -179,11 +169,11 @@ const Inventory = () => {
     // Load Products
     // ==========================================
 
-    const loadProducts = async (silent = false) => {
+    const loadProducts = async () => {
 
         try {
 
-            if (!silent) setProductsLoading(true);
+            setProductsLoading(true);
 
             const response =
                 await api.get("/products");
@@ -693,13 +683,6 @@ const Inventory = () => {
 
 
                         <div className="inventory-header-actions">
-                            <AutoRefreshControl
-                                onRefresh={() => {
-                                    loadInventory(false);
-                                    loadProducts(false);
-                                }}
-                                refreshing={loading}
-                            />
 
                             <button
                                 type="button"

@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import AutoRefreshControl from "../components/AutoRefreshControl";
-import useAutoRefresh from "../hooks/useAutoRefresh";
 import api from "../services/api";
 
 import "../styles/Reports.css";
@@ -30,13 +28,9 @@ const Reports = () => {
 
     useEffect(() => {
 
-        loadReports(false);
+        loadReports();
 
     }, []);
-
-    useAutoRefresh(() => {
-        loadReports(true);
-    });
 
 
     const generateCustomReport = async () => {
@@ -80,11 +74,11 @@ const Reports = () => {
         }
     };
 
-    const loadReports = async (silent = false) => {
+    const loadReports = async () => {
 
         try {
 
-            if (!silent) setLoading(true);
+            setLoading(true);
             setError("");
 
             const [
@@ -205,20 +199,16 @@ const Reports = () => {
                         </div>
 
 
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                            <AutoRefreshControl />
-
-                            <button
-                                className="reports-refresh-button"
-                                onClick={() => loadReports(false)}
-                                disabled={loading}
-                            >
-                                {loading
-                                    ? "Refreshing..."
-                                    : "↻ Refresh"
-                                }
-                            </button>
-                        </div>
+                        <button
+                            className="reports-refresh-button"
+                            onClick={loadReports}
+                            disabled={loading}
+                        >
+                            {loading
+                                ? "Refreshing..."
+                                : "↻ Refresh"
+                            }
+                        </button>
 
                     </div>
 
