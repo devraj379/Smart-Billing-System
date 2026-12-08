@@ -23,6 +23,7 @@ import Reports from "./pages/Reports";
 import Inventory from "./pages/Inventory";
 import Customers from "./pages/Customers";
 import Users from "./pages/Users";
+import ShopSettings from "./pages/ShopSettings";
 
 /**
  * Evaluates auth token dynamically on each navigation so logging in/out
@@ -75,6 +76,7 @@ function App() {
                     <Route path="/inventory" element={<Inventory />} />
                     <Route path="/customers" element={<Customers />} />
                     <Route path="/users" element={<Users />} />
+                    <Route path="/shop-settings" element={<ShopSettings />} />
                 </Route>
 
                 {/* Default & Fallback Routes */}

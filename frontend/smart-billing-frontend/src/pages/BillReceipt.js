@@ -1,6 +1,12 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
+import BrandAttributionFooter from "../components/BrandAttributionFooter";
+import {
+    fetchShopSettings,
+    getCachedShopSettings,
+    resolveBillShopProfile
+} from "../utils/shopSettings";
 import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
 
 import "../styles/BillReceipt.css";
@@ -11,13 +17,22 @@ const BillReceipt = () => {
     const navigate = useNavigate();
 
     const [bill, setBill] = useState(null);
+    const [shopSettings, setShopSettings] = useState(() => getCachedShopSettings());
+    const [useShopDetails, setUseShopDetails] = useState(
+        () => Boolean(getCachedShopSettings().useShopBranding)
+    );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     const loadBill = useCallback(async () => {
         try {
-            const response = await api.get(`/bills/${id}`);
-            setBill(response.data);
+            const [billRes, settingsRes] = await Promise.all([
+                api.get(`/bills/${id}`),
+                fetchShopSettings().catch(() => getCachedShopSettings())
+            ]);
+            setBill(billRes.data);
+            setShopSettings(settingsRes);
+            setUseShopDetails(Boolean(settingsRes?.useShopBranding));
         } catch (err) {
             console.error("Receipt API Error:", err);
             setError("Unable to load bill.");
@@ -55,10 +70,21 @@ const BillReceipt = () => {
         );
     }
 
+    const shopProfile = resolveBillShopProfile(shopSettings, useShopDetails);
+
     return (
         <div className="receipt-page">
 
             <div className="receipt-actions no-print">
+
+                <label className="receipt-shop-toggle">
+                    <input
+                        type="checkbox"
+                        checked={useShopDetails}
+                        onChange={(e) => setUseShopDetails(e.target.checked)}
+                    />
+                    <span>Use Shop Name, Logo &amp; Mobile</span>
+                </label>
 
                 <button
                     onClick={() =>
@@ -70,7 +96,7 @@ const BillReceipt = () => {
 
                 <a
                     className="whatsapp-share-btn"
-                    href={buildBillWhatsAppUrl(bill)}
+                    href={buildBillWhatsAppUrl(bill, shopProfile, shopSettings)}
                     target="_blank"
                     rel="noreferrer"
                     title={
@@ -92,6 +118,14 @@ const BillReceipt = () => {
 
                 <button
                     onClick={() =>
+                        navigate("/shop-settings")
+                    }
+                >
+                    ⚙ Shop Settings
+                </button>
+
+                <button
+                    onClick={() =>
                         navigate("/billing")
                     }
                 >
@@ -105,25 +139,41 @@ const BillReceipt = () => {
 
                 <div className="receipt-store">
 
+                    {shopProfile.shopLogo && (
+                        <img
+                            src={shopProfile.shopLogo}
+                            alt={shopProfile.shopName}
+                            className="receipt-shop-logo"
+                        />
+                    )}
+
                     <h1>
-                        SMART BILLING
+                        {shopProfile.shopName}
                     </h1>
 
-                    <p>
-                        GARMENT STORE
-                    </p>
+                    {shopProfile.shopTagline && (
+                        <p>
+                            {shopProfile.shopTagline}
+                        </p>
+                    )}
 
-                    <p>
-                        Your Address
-                    </p>
+                    {shopProfile.shopAddress && (
+                        <p>
+                            {shopProfile.shopAddress}
+                        </p>
+                    )}
 
-                    <p>
-                        Phone: 9876543210
-                    </p>
+                    {shopProfile.shopPhone && (
+                        <p>
+                            Mobile: {shopProfile.shopPhone}
+                        </p>
+                    )}
 
-                    <p>
-                        GSTIN: YOUR GSTIN
-                    </p>
+                    {shopProfile.shopGstin && (
+                        <p>
+                            GSTIN: {shopProfile.shopGstin}
+                        </p>
+                    )}
 
                 </div>
 
@@ -402,8 +452,12 @@ const BillReceipt = () => {
                     </p>
 
                     <small>
-                        E & O.E
+                        E &amp; O.E
                     </small>
+
+                    <div className="receipt-brand-attribution">
+                        <BrandAttributionFooter settings={shopSettings} variant="print" />
+                    </div>
 
                 </div>
 

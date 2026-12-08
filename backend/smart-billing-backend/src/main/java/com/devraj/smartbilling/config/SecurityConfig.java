@@ -45,8 +45,10 @@ public class SecurityConfig {
                         // Allow CORS preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Login is public
+                        // Login & public shop branding metadata
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/shop-settings").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/shop-settings/**").hasRole("ADMIN")
 
                         // Admin-only APIs
                         .requestMatchers(

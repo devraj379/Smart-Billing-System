@@ -12,10 +12,12 @@ import {
     FiCreditCard,
     FiBarChart2,
     FiSettings,
+    FiShoppingBag,
     FiLock,
     FiLogOut
 } from "react-icons/fi";
 import { logout } from "../utils/auth";
+import BrandAttributionFooter from "./BrandAttributionFooter";
 import "../styles/Layout.css";
 
 function Sidebar() {
@@ -147,6 +149,27 @@ function Sidebar() {
 
                 {isAdmin ? (
                     <NavLink
+                        to="/shop-settings"
+                        title="Shop & Brand Settings"
+                        className={({ isActive }) =>
+                            isActive ? "sidebar-link active" : "sidebar-link"
+                        }
+                    >
+                        <span className="sidebar-icon"><FiShoppingBag /></span>
+                        <span className="sidebar-label">Shop Settings</span>
+                    </NavLink>
+                ) : (
+                    <div
+                        className="sidebar-link disabled"
+                        title="Shop settings are restricted to Administrators"
+                    >
+                        <span className="sidebar-icon"><FiLock /></span>
+                        <span className="sidebar-label">Shop Settings</span>
+                    </div>
+                )}
+
+                {isAdmin ? (
+                    <NavLink
                         to="/users"
                         title="Staff & Users"
                         className={({ isActive }) =>
@@ -168,6 +191,11 @@ function Sidebar() {
             </nav>
 
             <div className="sidebar-footer">
+                {!collapsed && (
+                    <div className="sidebar-brand-contact">
+                        <BrandAttributionFooter variant="light" />
+                    </div>
+                )}
                 <button
                     className="logout-button"
                     onClick={handleLogout}

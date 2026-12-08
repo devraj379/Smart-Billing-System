@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import api from "../services/api";
 import QenzioBrand from "../components/QenzioBrand";
+import BrandAttributionFooter from "../components/BrandAttributionFooter";
 import "../styles/Login.css";
 
 function Login() {
@@ -85,7 +86,10 @@ function Login() {
                     </div>
 
                     <div className="login-brand-footer">
-                        Secure JWT Role-Based Access • Admin &amp; Cashier Console
+                        <div>Secure JWT Role-Based Access • Admin &amp; Cashier Console</div>
+                        <div style={{ marginTop: "6px" }}>
+                            <BrandAttributionFooter variant="light" />
+                        </div>
                     </div>
                 </div>
 

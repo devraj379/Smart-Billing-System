@@ -64,4 +64,28 @@ describe("whatsappHelper", () => {
         const url = buildBillWhatsAppUrl(udharBill);
         expect(url.startsWith("https://wa.me/?text=")).toBe(true);
     });
+
+    test("buildBillWhatsAppText includes custom shop header and lowercase qenzio brand contact", () => {
+        const bill = {
+            invoiceNumber: "INV-20261208003",
+            customerName: "Anil",
+            customerPhone: "9876543210",
+            subtotal: 1000,
+            gstAmount: 0,
+            discount: 0,
+            totalAmount: 1000,
+            paidAmount: 1000,
+            dueAmount: 0
+        };
+
+        const text = buildBillWhatsAppText(
+            bill,
+            { shopName: "Royal Garments", shopPhone: "9822001122" },
+            { brandEmail: "care@qenzio.com", brandPhone: "+91 9988776655" }
+        );
+
+        expect(text).toContain("*Royal Garments*");
+        expect(text).toContain("Mobile: 9822001122");
+        expect(text).toContain("qenzio • care@qenzio.com • +91 9988776655");
+    });
 });

@@ -24,13 +24,17 @@ export const formatWhatsAppPhone = (phone) => {
 /**
  * Builds a clean, itemized WhatsApp bill summary message for a customer.
  */
-export const buildBillWhatsAppText = (bill) => {
+export const buildBillWhatsAppText = (bill, shopProfile = null, brandSettings = null) => {
     if (!bill) {
         return "";
     }
 
+    const headerTitle = shopProfile?.shopName?.trim() || "QENZIO Smart Billing";
+    const headerPhone = shopProfile?.shopPhone?.trim();
+
     const lines = [
-        "*QENZIO Smart Billing*",
+        `*${headerTitle}*`,
+        ...(headerPhone ? [`Mobile: ${headerPhone}`] : []),
         `Bill No: ${bill.invoiceNumber || "-"}`,
         `Date: ${bill.billDate ? new Date(bill.billDate).toLocaleString("en-IN") : "-"}`,
         `Customer: ${bill.customerName || "Customer"}`
@@ -68,15 +72,25 @@ export const buildBillWhatsAppText = (bill) => {
     }
 
     lines.push("", "Thank you for shopping with us!");
+
+    const brandEmail = brandSettings?.brandEmail?.trim();
+    const brandPhone = brandSettings?.brandPhone?.trim();
+    const brandParts = ["qenzio"];
+    if (brandEmail) brandParts.push(brandEmail);
+    if (brandPhone) brandParts.push(brandPhone);
+    lines.push(brandParts.join(" • "));
+
     return lines.join("\n");
 };
 
 /**
  * Generates a direct wa.me link pre-filled with the bill text and customer phone (if available).
  */
-export const buildBillWhatsAppUrl = (bill) => {
+export const buildBillWhatsAppUrl = (bill, shopProfile = null, brandSettings = null) => {
     const whatsappPhone = formatWhatsAppPhone(bill?.customerPhone);
-    const encodedText = encodeURIComponent(buildBillWhatsAppText(bill));
+    const encodedText = encodeURIComponent(
+        buildBillWhatsAppText(bill, shopProfile, brandSettings)
+    );
     return whatsappPhone.length >= 10
         ? `https://wa.me/${whatsappPhone}?text=${encodedText}`
         : `https://wa.me/?text=${encodedText}`;

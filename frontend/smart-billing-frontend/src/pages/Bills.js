@@ -5,6 +5,11 @@ import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import CollectDueModal from "../components/CollectDueModal";
 import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
+import {
+    fetchShopSettings,
+    getCachedShopSettings,
+    resolveBillShopProfile
+} from "../utils/shopSettings";
 import api from "../services/api";
 
 import "../styles/Bills.css";
@@ -23,6 +28,7 @@ const Bills = () => {
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
     const [settleBill, setSettleBill] = useState(null);
+    const [shopSettings, setShopSettings] = useState(() => getCachedShopSettings());
     useEffect(() => {
         loadBills();
     }, []);
@@ -34,12 +40,16 @@ const Bills = () => {
             setLoading(true);
             setError("");
 
-            const response =
-                await api.get("/bills");
+            const [response, settingsRes] =
+                await Promise.all([
+                    api.get("/bills"),
+                    fetchShopSettings().catch(() => getCachedShopSettings())
+                ]);
 
             setBills(
                 response.data || []
             );
+            setShopSettings(settingsRes);
 
         } catch (error) {
 
@@ -554,7 +564,11 @@ const Bills = () => {
 
                                                             <a
                                                                 className="whatsapp-bill-btn"
-                                                                href={buildBillWhatsAppUrl(bill)}
+                                                                href={buildBillWhatsAppUrl(
+                                                                    bill,
+                                                                    resolveBillShopProfile(shopSettings),
+                                                                    shopSettings
+                                                                )}
                                                                 target="_blank"
                                                                 rel="noreferrer"
                                                                 title="Send bill summary on WhatsApp"
