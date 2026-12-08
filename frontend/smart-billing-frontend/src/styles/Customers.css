@@ -160,6 +160,132 @@
     background: #e5e7eb;
 }
 
+.udhar-stat-card {
+    border-color: #fde68a !important;
+    background: #fffbeb !important;
+}
+
+.btn-udhar-filter {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #b45309;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.btn-udhar-filter.active,
+.btn-udhar-filter:hover {
+    background: #fef3c7;
+    border-color: #d97706;
+}
+
+.customer-udhar-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.customer-udhar-badge.due {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.customer-udhar-badge.clear {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.btn-khata {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-khata:hover {
+    background: #fef3c7;
+}
+
+.khata-modal {
+    max-width: 620px;
+}
+
+.khata-bills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.khata-bill-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.khata-bill-meta {
+    font-size: 12.5px;
+    color: #64748b;
+    margin-top: 3px;
+}
+
+.khata-bill-note {
+    font-size: 12px;
+    color: #92400e;
+    margin-top: 4px;
+}
+
+.khata-bill-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.khata-bill-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.btn-wa-remind {
+    text-decoration: none;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.btn-settle-khata {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 /* Table */
 .customers-table-card {
     background: #ffffff;

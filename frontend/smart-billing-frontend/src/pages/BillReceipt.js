@@ -344,12 +344,34 @@ const BillReceipt = () => {
                 <div className="receipt-payment">
 
                     <div>
-                        Payment: {bill.paymentMethod}
+                        Payment: {bill.paymentMethod || "CASH"}
                     </div>
 
                     <div>
                         Status: {bill.paymentStatus}
                     </div>
+
+                    <div>
+                        Paid: ₹{money(bill.paidAmount ?? bill.totalAmount)}
+                    </div>
+
+                    {Number(bill.dueAmount || 0) > 0 && (
+                        <div style={{ fontWeight: 700 }}>
+                            Balance Due (Udhar): ₹{money(bill.dueAmount)}
+                        </div>
+                    )}
+
+                    {bill.dueDate && Number(bill.dueAmount || 0) > 0 && (
+                        <div>
+                            Due Date: {bill.dueDate}
+                        </div>
+                    )}
+
+                    {bill.creditNote && Number(bill.dueAmount || 0) > 0 && (
+                        <div>
+                            Note: {bill.creditNote}
+                        </div>
+                    )}
 
                 </div>
 

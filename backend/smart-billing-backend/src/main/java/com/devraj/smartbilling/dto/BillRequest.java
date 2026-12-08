@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import com.devraj.smartbilling.entity.DiscountType;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -30,6 +31,13 @@ public class BillRequest {
 
     @NotNull
     private String paymentMethod;
+
+    @Min(0)
+    private BigDecimal paidAmount;
+
+    private LocalDate dueDate;
+
+    private String creditNote;
 
     @NotNull
     @Valid

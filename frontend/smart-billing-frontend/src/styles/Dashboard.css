@@ -574,12 +574,14 @@
     color: #15803d;
 }
 
-.payment-status.pending {
+.payment-status.pending,
+.payment-status.partial {
     background: #fef3c7;
     color: #b45309;
 }
 
-.payment-status.failed {
+.payment-status.failed,
+.payment-status.unpaid {
     background: #fee2e2;
     color: #b91c1c;
 }

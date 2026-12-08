@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -41,6 +42,18 @@ public class Bill {
 
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
+
+    @Column(name = "paid_amount", precision = 10, scale = 2)
+    private BigDecimal paidAmount;
+
+    @Column(name = "due_amount", precision = 10, scale = 2)
+    private BigDecimal dueAmount;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name = "credit_note", length = 255)
+    private String creditNote;
 
     @Column(name = "payment_status", nullable = false, length = 20)
     private String paymentStatus;

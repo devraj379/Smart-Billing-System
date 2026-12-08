@@ -17,6 +17,8 @@ public class DashboardResponse {
 
     private BigDecimal totalSales;
     private BigDecimal todaySales;
+    private BigDecimal totalUdharDue;
+    private long pendingUdharBills;
 
     private long lowStockProducts;
 }

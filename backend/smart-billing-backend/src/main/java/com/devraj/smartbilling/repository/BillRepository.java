@@ -31,9 +31,9 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
     // ==========================================
 
     @Query("""
-        SELECT COALESCE(SUM(b.totalAmount), 0)
+        SELECT COALESCE(SUM(COALESCE(b.paidAmount, b.totalAmount)), 0)
         FROM Bill b
-        WHERE b.paymentStatus = 'PAID'
+        WHERE b.paymentStatus IN ('PAID', 'PARTIAL')
         """)
     BigDecimal getTotalSales();
 
@@ -43,9 +43,9 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
     // ==========================================
 
     @Query("""
-        SELECT COALESCE(SUM(b.totalAmount), 0)
+        SELECT COALESCE(SUM(COALESCE(b.paidAmount, b.totalAmount)), 0)
         FROM Bill b
-        WHERE b.paymentStatus = 'PAID'
+        WHERE b.paymentStatus IN ('PAID', 'PARTIAL')
         AND b.billDate >= :start
         AND b.billDate < :end
         """)
@@ -104,5 +104,23 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    // ==========================================
+    // Udhar (Credit / Pending Due)
+    // ==========================================
+
+    @Query("""
+        SELECT COALESCE(SUM(COALESCE(b.dueAmount, 0)), 0)
+        FROM Bill b
+        WHERE b.paymentStatus IN ('UNPAID', 'PARTIAL')
+        """)
+    BigDecimal getTotalUdharDue();
+
+    @Query("""
+        SELECT COUNT(b)
+        FROM Bill b
+        WHERE b.paymentStatus IN ('UNPAID', 'PARTIAL')
+        """)
+    long countPendingUdharBills();
 
 }

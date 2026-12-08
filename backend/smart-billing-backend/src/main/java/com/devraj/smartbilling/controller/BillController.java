@@ -2,6 +2,7 @@ package com.devraj.smartbilling.controller;
 
 import com.devraj.smartbilling.dto.BillRequest;
 import com.devraj.smartbilling.dto.BillResponse;
+import com.devraj.smartbilling.dto.CollectUdharRequest;
 import com.devraj.smartbilling.entity.Bill;
 import com.devraj.smartbilling.service.BillService;
 import com.devraj.smartbilling.dto.BillSummaryResponse;
@@ -50,6 +51,17 @@ public class BillController {
 
         return ResponseEntity.ok(
                 billService.getBillById(id)
+        );
+    }
+
+    // Collect Udhar / pending due payment
+    @PostMapping("/{id}/collect-due")
+    public ResponseEntity<BillSummaryResponse> collectDuePayment(
+            @PathVariable Long id,
+            @Valid @RequestBody CollectUdharRequest request) {
+
+        return ResponseEntity.ok(
+                billService.collectDuePayment(id, request)
         );
     }
 

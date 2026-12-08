@@ -1,15 +1,20 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import CollectDueModal from "../components/CollectDueModal";
 import api from "../services/api";
 import "../styles/Customers.css";
 
 const Customers = () => {
     const [customers, setCustomers] = useState([]);
+    const [bills, setBills] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [search, setSearch] = useState("");
+    const [udharOnly, setUdharOnly] = useState(false);
+    const [khataCustomer, setKhataCustomer] = useState(null);
+    const [settleBill, setSettleBill] = useState(null);
 
     // Modal states
     const [showModal, setShowModal] = useState(false);
@@ -32,8 +37,12 @@ const Customers = () => {
         try {
             setLoading(true);
             setError("");
-            const response = await api.get("/customers");
-            setCustomers(response.data || []);
+            const [customersRes, billsRes] = await Promise.all([
+                api.get("/customers"),
+                api.get("/bills").catch(() => ({ data: [] }))
+            ]);
+            setCustomers(customersRes.data || []);
+            setBills(billsRes.data || []);
         } catch (err) {
             console.error("Customers API Error:", err);
             if (err.response?.status === 401) {
@@ -142,17 +151,73 @@ const Customers = () => {
         }
     };
 
+    const money = (value) =>
+        Number(value || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    const khataMap = useMemo(() => {
+        const map = {};
+        for (const bill of bills) {
+            if (!bill.customerId) continue;
+            if (!map[bill.customerId]) {
+                map[bill.customerId] = {
+                    totalDue: 0,
+                    pendingCount: 0,
+                    bills: []
+                };
+            }
+            const due = Number(bill.dueAmount || 0);
+            if (due > 0) {
+                map[bill.customerId].totalDue += due;
+                map[bill.customerId].pendingCount += 1;
+            }
+            map[bill.customerId].bills.push(bill);
+        }
+        Object.values(map).forEach((entry) => {
+            entry.bills.sort(
+                (a, b) => new Date(b.billDate || 0) - new Date(a.billDate || 0)
+            );
+        });
+        return map;
+    }, [bills]);
+
+    const totalPendingUdhar = useMemo(
+        () =>
+            Object.values(khataMap).reduce(
+                (sum, entry) => sum + entry.totalDue,
+                0
+            ),
+        [khataMap]
+    );
+
+    const handleDueCollected = (updatedBill) => {
+        setBills((prev) =>
+            prev.map((b) => (b.billId === updatedBill.billId ? updatedBill : b))
+        );
+        setSuccess(
+            `Udhar payment collected for ${updatedBill.invoiceNumber}. Remaining due: ₹${money(updatedBill.dueAmount)}`
+        );
+        setTimeout(() => setSuccess(""), 4000);
+    };
+
     const filteredCustomers = useMemo(() => {
         const term = search.trim().toLowerCase();
-        if (!term) return customers;
-        return customers.filter(
-            (c) =>
+        return customers.filter((c) => {
+            const matchesSearch =
+                !term ||
                 c.name?.toLowerCase().includes(term) ||
                 c.phone?.toLowerCase().includes(term) ||
                 c.email?.toLowerCase().includes(term) ||
-                c.address?.toLowerCase().includes(term)
-        );
-    }, [customers, search]);
+                c.address?.toLowerCase().includes(term);
+
+            const customerDue = khataMap[c.id]?.totalDue || 0;
+            const matchesUdhar = !udharOnly || customerDue > 0;
+
+            return matchesSearch && matchesUdhar;
+        });
+    }, [customers, search, udharOnly, khataMap]);
 
     const handleExportCSV = () => {
         if (!filteredCustomers || filteredCustomers.length === 0) {
@@ -241,6 +306,13 @@ const Customers = () => {
                                 <p>Matching Search</p>
                             </div>
                         </div>
+                        <div className="stat-card udhar-stat-card">
+                            <span className="stat-icon">📒</span>
+                            <div>
+                                <h3>₹{money(totalPendingUdhar)}</h3>
+                                <p>Total Pending Udhar</p>
+                            </div>
+                        </div>
                     </div>
 
                     {/* Search Bar */}
@@ -252,6 +324,13 @@ const Customers = () => {
                             onChange={(e) => setSearch(e.target.value)}
                             className="customers-search-input"
                         />
+                        <button
+                            type="button"
+                            className={`btn-udhar-filter ${udharOnly ? "active" : ""}`}
+                            onClick={() => setUdharOnly((prev) => !prev)}
+                        >
+                            {udharOnly ? "📒 Showing Udhar Due" : "📒 Udhar Due Only"}
+                        </button>
                         {search && (
                             <button
                                 className="btn-clear-search"
@@ -285,6 +364,7 @@ const Customers = () => {
                                             <th>Phone</th>
                                             <th>Email</th>
                                             <th>Address</th>
+                                            <th>Udhar Due</th>
                                             <th>Created</th>
                                             <th>Actions</th>
                                         </tr>
@@ -305,12 +385,34 @@ const Customers = () => {
                                                 <td>{cust.email || "-"}</td>
                                                 <td>{cust.address || "-"}</td>
                                                 <td>
+                                                    {(() => {
+                                                        const khata = khataMap[cust.id];
+                                                        const due = khata?.totalDue || 0;
+                                                        return due > 0 ? (
+                                                            <span className="customer-udhar-badge due">
+                                                                ₹{money(due)} ({khata.pendingCount})
+                                                            </span>
+                                                        ) : (
+                                                            <span className="customer-udhar-badge clear">
+                                                                Clear
+                                                            </span>
+                                                        );
+                                                    })()}
+                                                </td>
+                                                <td>
                                                     {cust.createdAt
                                                         ? new Date(cust.createdAt).toLocaleDateString()
                                                         : "-"}
                                                 </td>
                                                 <td>
                                                     <div className="customer-actions">
+                                                        <button
+                                                            className="btn-khata"
+                                                            title="View Customer Khata / Udhar"
+                                                            onClick={() => setKhataCustomer(cust)}
+                                                        >
+                                                            📒 Khata
+                                                        </button>
                                                         <button
                                                             className="btn-edit"
                                                             title="Edit Customer"
@@ -431,6 +533,111 @@ const Customers = () => {
                         </div>
                     </div>
                 )}
+
+                {/* Customer Khata / Udhar Modal */}
+                {khataCustomer && (
+                    <div className="customer-modal-backdrop" onClick={() => setKhataCustomer(null)}>
+                        <div
+                            className="customer-modal khata-modal"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="customer-modal-header">
+                                <div>
+                                    <h3>📒 Khata: {khataCustomer.name}</h3>
+                                    <small style={{ color: "#64748b" }}>
+                                        {khataCustomer.phone || "No phone"} • Pending Udhar: ₹
+                                        {money(khataMap[khataCustomer.id]?.totalDue || 0)}
+                                    </small>
+                                </div>
+                                <button
+                                    className="customer-modal-close"
+                                    onClick={() => setKhataCustomer(null)}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <div className="customer-modal-body">
+                                {(khataMap[khataCustomer.id]?.bills || []).length === 0 ? (
+                                    <p style={{ color: "#64748b", textAlign: "center", margin: "20px 0" }}>
+                                        No bills found for this customer yet.
+                                    </p>
+                                ) : (
+                                    <div className="khata-bills-list">
+                                        {khataMap[khataCustomer.id].bills.map((bill) => {
+                                            const due = Number(bill.dueAmount || 0);
+                                            const phoneDigits = String(khataCustomer.phone || "").replace(/\D/g, "");
+                                            const waNumber = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
+                                            const waText = encodeURIComponent(
+                                                `Hello ${khataCustomer.name}, reminder for pending balance of ₹${money(due)} on Invoice ${bill.invoiceNumber} (QENZIO Smart Billing). Thank you!`
+                                            );
+                                            return (
+                                                <div key={bill.billId} className="khata-bill-row">
+                                                    <div>
+                                                        <strong>{bill.invoiceNumber}</strong>
+                                                        <div className="khata-bill-meta">
+                                                            {bill.billDate
+                                                                ? new Date(bill.billDate).toLocaleDateString("en-IN")
+                                                                : "-"}{" "}
+                                                            • Total: ₹{money(bill.totalAmount)} • Paid: ₹
+                                                            {money(bill.paidAmount ?? bill.totalAmount)}
+                                                        </div>
+                                                        {bill.creditNote && (
+                                                            <div className="khata-bill-note">
+                                                                Note: {bill.creditNote}
+                                                                {bill.dueDate ? ` (Due: ${bill.dueDate})` : ""}
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="khata-bill-right">
+                                                        {due > 0 ? (
+                                                            <>
+                                                                <span className="customer-udhar-badge due">
+                                                                    Due: ₹{money(due)}
+                                                                </span>
+                                                                <div className="khata-bill-actions">
+                                                                    {waNumber.length >= 10 && (
+                                                                        <a
+                                                                            href={`https://wa.me/${waNumber}?text=${waText}`}
+                                                                            target="_blank"
+                                                                            rel="noreferrer"
+                                                                            className="btn-wa-remind"
+                                                                        >
+                                                                            💬 Remind
+                                                                        </a>
+                                                                    )}
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn-settle-khata"
+                                                                        onClick={() => setSettleBill(bill)}
+                                                                    >
+                                                                        💰 Settle
+                                                                    </button>
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            <span className="customer-udhar-badge clear">
+                                                                PAID
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <CollectDueModal
+                    bill={settleBill}
+                    isOpen={Boolean(settleBill)}
+                    onClose={() => setSettleBill(null)}
+                    onSuccess={handleDueCollected}
+                />
             </div>
         </div>
     );

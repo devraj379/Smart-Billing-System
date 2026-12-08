@@ -4,6 +4,8 @@ import com.devraj.smartbilling.dto.BillItemRequest;
 import com.devraj.smartbilling.dto.BillItemResponse;
 import com.devraj.smartbilling.dto.BillRequest;
 import com.devraj.smartbilling.dto.BillResponse;
+import com.devraj.smartbilling.dto.BillSummaryResponse;
+import com.devraj.smartbilling.dto.CollectUdharRequest;
 import com.devraj.smartbilling.entity.*;
 import com.devraj.smartbilling.repository.*;
 import org.springframework.stereotype.Service;
@@ -15,7 +17,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import com.devraj.smartbilling.dto.BillSummaryResponse;
 
 @Service
 public class BillService {
@@ -46,13 +47,33 @@ public class BillService {
         this.inventoryRepository = inventoryRepository;
     }
 
+    private BigDecimal effectivePaidAmount(Bill bill) {
+        if (bill.getPaidAmount() != null) {
+            return bill.getPaidAmount();
+        }
+        return "PAID".equalsIgnoreCase(bill.getPaymentStatus())
+                ? bill.getTotalAmount()
+                : BigDecimal.ZERO;
+    }
+
+    private BigDecimal effectiveDueAmount(Bill bill) {
+        if (bill.getDueAmount() != null) {
+            return bill.getDueAmount();
+        }
+        return "PAID".equalsIgnoreCase(bill.getPaymentStatus())
+                ? BigDecimal.ZERO
+                : bill.getTotalAmount();
+    }
+
     private BillSummaryResponse mapToSummaryResponse(Bill bill) {
 
-        String paymentMethod = paymentRepository.findByBill(bill)
-                .stream()
-                .findFirst()
-                .map(Payment::getPaymentMethod)
-                .orElse("CASH");
+        List<Payment> payments = paymentRepository.findByBill(bill);
+        String defaultMethod = "UNPAID".equalsIgnoreCase(bill.getPaymentStatus())
+                ? "UDHAR"
+                : "CASH";
+        String paymentMethod = payments.isEmpty()
+                ? defaultMethod
+                : payments.get(payments.size() - 1).getPaymentMethod();
 
         return BillSummaryResponse.builder()
                 .billId(bill.getId())
@@ -67,6 +88,12 @@ public class BillService {
                 .customerName(
                         bill.getCustomer() != null
                                 ? bill.getCustomer().getName()
+                                : null
+                )
+
+                .customerPhone(
+                        bill.getCustomer() != null
+                                ? bill.getCustomer().getPhone()
                                 : null
                 )
 
@@ -86,6 +113,10 @@ public class BillService {
                 .discount(bill.getDiscount())
                 .gstAmount(bill.getGstAmount())
                 .totalAmount(bill.getTotalAmount())
+                .paidAmount(effectivePaidAmount(bill))
+                .dueAmount(effectiveDueAmount(bill))
+                .dueDate(bill.getDueDate())
+                .creditNote(bill.getCreditNote())
                 .paymentStatus(bill.getPaymentStatus())
                 .paymentMethod(paymentMethod)
                 .billDate(bill.getBillDate())
@@ -516,6 +547,49 @@ public class BillService {
 
         bill.setTotalAmount(totalAmount);
 
+        // Determine paid vs Udhar (due) amounts cleanly
+        boolean isFullUdharMethod = "UDHAR".equalsIgnoreCase(request.getPaymentMethod());
+        BigDecimal actualPaid;
+        if (isFullUdharMethod && request.getPaidAmount() == null) {
+            actualPaid = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        } else if (request.getPaidAmount() != null) {
+            actualPaid = request.getPaidAmount().setScale(2, RoundingMode.HALF_UP);
+        } else {
+            actualPaid = totalAmount;
+        }
+
+        if (actualPaid.compareTo(BigDecimal.ZERO) < 0) {
+            throw new RuntimeException("Paid amount cannot be negative");
+        }
+        if (actualPaid.compareTo(totalAmount) > 0) {
+            throw new RuntimeException("Paid amount cannot exceed total bill amount");
+        }
+
+        BigDecimal dueAmount = totalAmount.subtract(actualPaid).setScale(2, RoundingMode.HALF_UP);
+        if (dueAmount.compareTo(BigDecimal.ZERO) > 0
+                && (customer.getPhone() == null || customer.getPhone().isBlank())) {
+            throw new RuntimeException("Customer phone number is required for Udhar bills");
+        }
+
+        String paymentStatus;
+        if (dueAmount.compareTo(BigDecimal.ZERO) == 0) {
+            paymentStatus = "PAID";
+        } else if (actualPaid.compareTo(BigDecimal.ZERO) > 0) {
+            paymentStatus = "PARTIAL";
+        } else {
+            paymentStatus = "UNPAID";
+        }
+
+        bill.setPaidAmount(actualPaid);
+        bill.setDueAmount(dueAmount);
+        bill.setPaymentStatus(paymentStatus);
+        bill.setDueDate(dueAmount.compareTo(BigDecimal.ZERO) > 0 ? request.getDueDate() : null);
+        bill.setCreditNote(
+                request.getCreditNote() != null && !request.getCreditNote().isBlank()
+                        ? request.getCreditNote().trim()
+                        : null
+        );
+
         // 12. Save bill
         Bill savedBill = billRepository.save(bill);
 
@@ -526,15 +600,16 @@ public class BillService {
 
         billItemRepository.saveAll(billItems);
 
-        // 14. Create payment
-        Payment payment = new Payment();
-
-        payment.setBill(savedBill);
-        payment.setPaymentMethod(request.getPaymentMethod());
-        payment.setAmount(totalAmount);
-        payment.setStatus("SUCCESS");
-
-        paymentRepository.save(payment);
+        // 14. Record actual payment received (skip when 0 paid on full Udhar)
+        Payment payment = null;
+        if (actualPaid.compareTo(BigDecimal.ZERO) > 0) {
+            payment = new Payment();
+            payment.setBill(savedBill);
+            payment.setPaymentMethod(isFullUdharMethod ? "CASH" : request.getPaymentMethod());
+            payment.setAmount(actualPaid);
+            payment.setStatus("SUCCESS");
+            paymentRepository.save(payment);
+        }
 
         // 15. Build response
         return buildBillResponse(savedBill, billItems, payment);
@@ -603,15 +678,22 @@ public class BillService {
                 .invoiceNumber(bill.getInvoiceNumber())
                 .customerId(bill.getCustomer().getId())
                 .customerName(bill.getCustomer().getName())
+                .customerPhone(bill.getCustomer().getPhone())
                 .subtotal(bill.getSubtotal())
                 .discount(bill.getDiscount())
                 .gstAmount(bill.getGstAmount())
                 .totalAmount(bill.getTotalAmount())
+                .paidAmount(effectivePaidAmount(bill))
+                .dueAmount(effectiveDueAmount(bill))
+                .dueDate(bill.getDueDate())
+                .creditNote(bill.getCreditNote())
                 .paymentStatus(bill.getPaymentStatus())
                 .paymentMethod(
                         payment != null
                                 ? payment.getPaymentMethod()
-                                : null
+                                : ("UNPAID".equalsIgnoreCase(bill.getPaymentStatus())
+                                        ? "UDHAR"
+                                        : null)
                 )
                 .billDate(bill.getBillDate())
                 .items(itemResponses)
@@ -644,17 +726,59 @@ public class BillService {
                         )
                         .toList();
 
-        Payment payment =
-                paymentRepository.findByBill(bill)
-                        .stream()
-                        .findFirst()
-                        .orElse(null);
+        List<Payment> payments = paymentRepository.findByBill(bill);
+        Payment payment = payments.isEmpty()
+                ? null
+                : payments.get(payments.size() - 1);
 
         return buildBillResponse(
                 bill,
                 billItems,
                 payment
         );
+    }
+
+    @Transactional
+    public BillSummaryResponse collectDuePayment(
+            Long billId,
+            CollectUdharRequest request) {
+
+        Bill bill = billRepository.findById(billId)
+                .orElseThrow(() ->
+                        new RuntimeException("Bill not found with id: " + billId));
+
+        BigDecimal currentDue = effectiveDueAmount(bill);
+        if (currentDue.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("This bill has no pending Udhar balance.");
+        }
+
+        BigDecimal payAmount = request.getAmount().setScale(2, RoundingMode.HALF_UP);
+        if (payAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("Payment amount must be greater than zero.");
+        }
+        if (payAmount.compareTo(currentDue) > 0) {
+            throw new RuntimeException("Payment amount cannot exceed pending due of ₹" + currentDue);
+        }
+
+        BigDecimal newPaidAmount = effectivePaidAmount(bill).add(payAmount).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal newDueAmount = currentDue.subtract(payAmount).setScale(2, RoundingMode.HALF_UP);
+
+        bill.setPaidAmount(newPaidAmount);
+        bill.setDueAmount(newDueAmount);
+        bill.setPaymentStatus(
+                newDueAmount.compareTo(BigDecimal.ZERO) == 0 ? "PAID" : "PARTIAL"
+        );
+
+        Bill savedBill = billRepository.save(bill);
+
+        Payment payment = new Payment();
+        payment.setBill(savedBill);
+        payment.setPaymentMethod(request.getPaymentMethod().trim().toUpperCase());
+        payment.setAmount(payAmount);
+        payment.setStatus("SUCCESS");
+        paymentRepository.save(payment);
+
+        return mapToSummaryResponse(savedBill);
     }
 
     public Bill getBillEntityById(Long id) {

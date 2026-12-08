@@ -38,10 +38,16 @@ public class DashboardService {
 
         long totalCustomers = customerRepository.count();
 
-        long totalBills = billRepository.countByPaymentStatus("PAID");
+        long totalBills = billRepository.count();
 
         BigDecimal totalSales =
                 billRepository.getTotalSales();
+
+        BigDecimal totalUdharDue =
+                billRepository.getTotalUdharDue();
+
+        long pendingUdharBills =
+                billRepository.countPendingUdharBills();
 
         LocalDate today = LocalDate.now();
 
@@ -65,6 +71,8 @@ public class DashboardService {
                 .totalBills(totalBills)
                 .totalSales(totalSales)
                 .todaySales(todaySales)
+                .totalUdharDue(totalUdharDue)
+                .pendingUdharBills(pendingUdharBills)
                 .lowStockProducts(lowStockProducts)
                 .build();
     }
@@ -85,9 +93,8 @@ public class DashboardService {
         Map<LocalDate, BigDecimal> dailySales =
                 bills.stream()
                         .filter(bill ->
-                                "PAID".equalsIgnoreCase(
-                                        bill.getPaymentStatus()
-                                )
+                                "PAID".equalsIgnoreCase(bill.getPaymentStatus())
+                                        || "PARTIAL".equalsIgnoreCase(bill.getPaymentStatus())
                         )
                         .filter(bill ->
                                 bill.getBillDate() != null
@@ -96,7 +103,9 @@ public class DashboardService {
                                 bill -> bill.getBillDate().toLocalDate(),
                                 Collectors.reducing(
                                         BigDecimal.ZERO,
-                                        Bill::getTotalAmount,
+                                        bill -> bill.getPaidAmount() != null
+                                                ? bill.getPaidAmount()
+                                                : bill.getTotalAmount(),
                                         BigDecimal::add
                                 )
                         ));

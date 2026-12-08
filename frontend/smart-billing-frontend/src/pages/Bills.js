@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import CollectDueModal from "../components/CollectDueModal";
 import api from "../services/api";
 
 import "../styles/Bills.css";
@@ -14,10 +15,13 @@ const Bills = () => {
     const [bills, setBills] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
     const [search, setSearch] = useState("");
     const [paymentFilter, setPaymentFilter] = useState("ALL");
+    const [statusFilter, setStatusFilter] = useState("ALL");
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
+    const [settleBill, setSettleBill] = useState(null);
     useEffect(() => {
         loadBills();
     }, []);
@@ -80,52 +84,60 @@ const Bills = () => {
             }
         );
     
-    const filteredBills = bills.filter((bill) => {
+    const filteredBills = bills
+        .filter((bill) => {
+            const searchText = search.trim().toLowerCase();
 
-    const searchText =
-        search.trim().toLowerCase();
+            const matchesSearch =
+                !searchText ||
+                bill.invoiceNumber?.toLowerCase().includes(searchText) ||
+                bill.customerName?.toLowerCase().includes(searchText) ||
+                bill.customerPhone?.toLowerCase().includes(searchText);
 
-    const matchesSearch =
-        !searchText ||
-        bill.invoiceNumber
-            ?.toLowerCase()
-            .includes(searchText) ||
-        bill.customerName
-            ?.toLowerCase()
-            .includes(searchText);
+            const matchesPayment =
+                paymentFilter === "ALL" ||
+                bill.paymentMethod === paymentFilter;
 
-    const matchesPayment =
-        paymentFilter === "ALL" ||
-        bill.paymentMethod === paymentFilter;
+            const matchesStatus =
+                statusFilter === "ALL" ||
+                (statusFilter === "UDHAR_DUE"
+                    ? Number(bill.dueAmount || 0) > 0
+                    : bill.paymentStatus === statusFilter);
 
-    const billDate =
-        bill.billDate
-            ? new Date(bill.billDate)
-            : null;
+            const billDate = bill.billDate ? new Date(bill.billDate) : null;
 
-    const matchesFromDate =
-        !fromDate ||
-        (
-            billDate &&
-            billDate >=
-                new Date(`${fromDate}T00:00:00`)
-        );
+            const matchesFromDate =
+                !fromDate ||
+                (billDate && billDate >= new Date(`${fromDate}T00:00:00`));
 
-    const matchesToDate =
-        !toDate ||
-        (
-            billDate &&
-            billDate <=
-                new Date(`${toDate}T23:59:59`)
-        );
+            const matchesToDate =
+                !toDate ||
+                (billDate && billDate <= new Date(`${toDate}T23:59:59`));
 
-    return (
-        matchesSearch &&
-        matchesPayment &&
-        matchesFromDate &&
-        matchesToDate
+            return (
+                matchesSearch &&
+                matchesPayment &&
+                matchesStatus &&
+                matchesFromDate &&
+                matchesToDate
+            );
+        })
+        .sort((a, b) => new Date(b.billDate || 0) - new Date(a.billDate || 0));
+
+    const totalPendingUdhar = bills.reduce(
+        (sum, b) => sum + Number(b.dueAmount || 0),
+        0
     );
-});
+
+    const handleDueCollected = (updatedBill) => {
+        setBills((prev) =>
+            prev.map((b) => (b.billId === updatedBill.billId ? updatedBill : b))
+        );
+        setSuccess(
+            `Payment recorded for ${updatedBill.invoiceNumber}. Remaining due: ₹${money(updatedBill.dueAmount)}`
+        );
+        setTimeout(() => setSuccess(""), 4000);
+    };
 
     const handleExportCSV = () => {
         if (!filteredBills || filteredBills.length === 0) {
@@ -202,6 +214,19 @@ const Bills = () => {
                         <div className="bills-header-actions">
                             <button
                                 type="button"
+                                className={`bills-udhar-pill ${statusFilter === "UDHAR_DUE" ? "active" : ""}`}
+                                onClick={() =>
+                                    setStatusFilter((prev) =>
+                                        prev === "UDHAR_DUE" ? "ALL" : "UDHAR_DUE"
+                                    )
+                                }
+                                title="Click to filter pending Udhar bills"
+                            >
+                                📒 Pending Udhar: ₹{money(totalPendingUdhar)}
+                            </button>
+
+                            <button
+                                type="button"
                                 className="bills-export-button"
                                 onClick={handleExportCSV}
                                 title="Download filtered bills as CSV spreadsheet"
@@ -226,6 +251,14 @@ const Bills = () => {
 
                         <div className="bills-error">
                             {error}
+                        </div>
+
+                    )}
+
+                    {success && (
+
+                        <div className="bills-success">
+                            {success}
                         </div>
 
                     )}
@@ -289,12 +322,29 @@ const Bills = () => {
                                         <option value="CARD">
                                             Card
                                         </option>
-                                    
+
+                                        <option value="UDHAR">
+                                            Udhar
+                                        </option>
+
                                         <option value="OTHER">
                                             Other
                                         </option>
                                     </select>
-                                    
+
+                                    <select
+                                        value={statusFilter}
+                                        onChange={(e) =>
+                                            setStatusFilter(e.target.value)
+                                        }
+                                    >
+                                        <option value="ALL">All Statuses</option>
+                                        <option value="UDHAR_DUE">Pending Udhar</option>
+                                        <option value="PAID">Paid</option>
+                                        <option value="PARTIAL">Partial</option>
+                                        <option value="UNPAID">Unpaid</option>
+                                    </select>
+
                                     <input
                                         type="date"
                                         value={fromDate}
@@ -302,7 +352,7 @@ const Bills = () => {
                                             setFromDate(e.target.value)
                                         }
                                     />
-                                
+
                                     <input
                                         type="date"
                                         value={toDate}
@@ -310,12 +360,13 @@ const Bills = () => {
                                             setToDate(e.target.value)
                                         }
                                     />
-                                
+
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setSearch("");
                                             setPaymentFilter("ALL");
+                                            setStatusFilter("ALL");
                                             setFromDate("");
                                             setToDate("");
                                         }}
@@ -352,6 +403,10 @@ const Bills = () => {
 
                                             <th>
                                                 Total
+                                            </th>
+
+                                            <th>
+                                                Paid / Due
                                             </th>
 
                                             <th>
@@ -446,6 +501,20 @@ const Bills = () => {
 
 
                                                     <td>
+                                                        <div className="bill-paid-due-cell">
+                                                            <span className="bill-paid-amt">
+                                                                Paid: ₹{money(bill.paidAmount ?? bill.totalAmount)}
+                                                            </span>
+                                                            {Number(bill.dueAmount || 0) > 0 && (
+                                                                <span className="bill-due-amt">
+                                                                    Due: ₹{money(bill.dueAmount)}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </td>
+
+
+                                                    <td>
                                                         <span className="payment-method-badge">
                                                             {bill.paymentMethod || "CASH"}
                                                         </span>
@@ -455,12 +524,9 @@ const Bills = () => {
                                                     <td>
 
                                                         <span
-                                                            className={
-                                                                bill.paymentStatus ===
-                                                                "PAID"
-                                                                    ? "bill-status paid"
-                                                                    : "bill-status"
-                                                            }
+                                                            className={`bill-status ${(
+                                                                bill.paymentStatus || "paid"
+                                                            ).toLowerCase()}`}
                                                         >
                                                             {
                                                                 bill.paymentStatus
@@ -473,6 +539,17 @@ const Bills = () => {
                                                     <td>
 
                                                         <div className="bill-actions">
+
+                                                            {Number(bill.dueAmount || 0) > 0 && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="settle-due-btn"
+                                                                    onClick={() => setSettleBill(bill)}
+                                                                    title="Collect Udhar payment"
+                                                                >
+                                                                    💰 Settle
+                                                                </button>
+                                                            )}
 
                                                             <button
                                                                 onClick={() =>
@@ -515,6 +592,13 @@ const Bills = () => {
                     )}
 
                 </div>
+
+                <CollectDueModal
+                    bill={settleBill}
+                    isOpen={Boolean(settleBill)}
+                    onClose={() => setSettleBill(null)}
+                    onSuccess={handleDueCollected}
+                />
 
             </div>
 

@@ -44,11 +44,19 @@ const Billing = () => {
 
 
     // ==============================
-    // Payment
+    // Payment & Udhar
     // ==============================
 
     const [paymentMethod, setPaymentMethod] =
         useState("CASH");
+    const [paymentMode, setPaymentMode] =
+        useState("FULL"); // "FULL" | "PARTIAL" | "UDHAR"
+    const [partialPaidAmount, setPartialPaidAmount] =
+        useState("");
+    const [dueDate, setDueDate] =
+        useState("");
+    const [creditNote, setCreditNote] =
+        useState("");
 
 
     // ==============================
@@ -745,6 +753,44 @@ const Billing = () => {
                 }
 
 
+                const selectedCustomer = customers.find(
+                    (c) => String(c.id) === String(customerId)
+                );
+
+                let resolvedPaidAmount = totalAmount;
+                let resolvedMethod = paymentMethod;
+
+                if (paymentMode === "UDHAR") {
+                    resolvedPaidAmount = 0;
+                    resolvedMethod = "UDHAR";
+                } else if (paymentMode === "PARTIAL") {
+                    const parsedPartial = Number(partialPaidAmount || 0);
+                    if (
+                        Number.isNaN(parsedPartial) ||
+                        parsedPartial < 0 ||
+                        parsedPartial >= totalAmount
+                    ) {
+                        setError(
+                            `For Partial Payment, enter Paid Now between ₹0 and ₹${totalAmount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}.`
+                        );
+                        setCreatingBill(false);
+                        return;
+                    }
+                    resolvedPaidAmount = parsedPartial;
+                }
+
+                const estimatedDue = Math.max(0, Number((totalAmount - resolvedPaidAmount).toFixed(2)));
+                if (
+                    estimatedDue > 0 &&
+                    (!selectedCustomer?.phone || !selectedCustomer.phone.trim())
+                ) {
+                    setError(
+                        "Customer phone number is required for Udhar bills. Please update customer or add a new customer."
+                    );
+                    setCreatingBill(false);
+                    return;
+                }
+
                 const request = {
 
                     customerId:
@@ -763,7 +809,13 @@ const Billing = () => {
                     discountType:
                         billDiscountType,
 
-                    paymentMethod,
+                    paymentMethod: resolvedMethod,
+
+                    paidAmount: resolvedPaidAmount,
+
+                    dueDate: estimatedDue > 0 && dueDate ? dueDate : null,
+
+                    creditNote: estimatedDue > 0 && creditNote.trim() ? creditNote.trim() : null,
 
                     items:
                         cart.map(
@@ -795,6 +847,10 @@ const Billing = () => {
                 setBarcode("");
                 setBillDiscount("0");
                 setBillDiscountType("FIXED");
+                setPaymentMode("FULL");
+                setPartialPaidAmount("");
+                setDueDate("");
+                setCreditNote("");
                                 
                 navigate(
                     `/bills/${createdBillId}/receipt`
@@ -1387,47 +1443,149 @@ const Billing = () => {
                             </div>
 
 
-                            {/* Payment */}
+                            {/* Payment Type (Full / Partial / Udhar) */}
 
-                            <div
-                                className="billing-form-group"
-                            >
+                            <div className="billing-form-group">
+                                <label>Payment Option</label>
+                                <div className="payment-mode-tabs">
+                                    <button
+                                        type="button"
+                                        className={`payment-mode-tab ${paymentMode === "FULL" ? "active" : ""}`}
+                                        onClick={() => {
+                                            setPaymentMode("FULL");
+                                            if (paymentMethod === "UDHAR") {
+                                                setPaymentMethod("CASH");
+                                            }
+                                        }}
+                                    >
+                                        Full Paid
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`payment-mode-tab ${paymentMode === "PARTIAL" ? "active" : ""}`}
+                                        onClick={() => {
+                                            setPaymentMode("PARTIAL");
+                                            if (paymentMethod === "UDHAR") {
+                                                setPaymentMethod("CASH");
+                                            }
+                                        }}
+                                    >
+                                        Partial
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`payment-mode-tab udhar ${paymentMode === "UDHAR" ? "active" : ""}`}
+                                        onClick={() => setPaymentMode("UDHAR")}
+                                    >
+                                        Udhar
+                                    </button>
+                                </div>
+                            </div>
 
-                                <label>
-                                    Payment Method
-                                </label>
+                            {/* Payment Method */}
 
-
-                                <select
-                                    value={
-                                        paymentMethod
-                                    }
-                                    onChange={(e) =>
-                                        setPaymentMethod(
-                                            e.target.value
-                                        )
-                                    }
+                            {paymentMode !== "UDHAR" && (
+                                <div
+                                    className="billing-form-group"
                                 >
 
-                                    <option value="CASH">
-                                        Cash
-                                    </option>
+                                    <label>
+                                        {paymentMode === "PARTIAL"
+                                            ? "Method for Amount Paid Now"
+                                            : "Payment Method"}
+                                    </label>
 
-                                    <option value="UPI">
-                                        UPI
-                                    </option>
 
-                                    <option value="CARD">
-                                        Card
-                                    </option>
+                                    <select
+                                        value={
+                                            paymentMethod
+                                        }
+                                        onChange={(e) =>
+                                            setPaymentMethod(
+                                                e.target.value
+                                            )
+                                        }
+                                    >
 
-                                    <option value="OTHER">
-                                        Other
-                                    </option>
+                                        <option value="CASH">
+                                            Cash
+                                        </option>
 
-                                </select>
+                                        <option value="UPI">
+                                            UPI
+                                        </option>
 
-                            </div>
+                                        <option value="CARD">
+                                            Card
+                                        </option>
+
+                                        <option value="OTHER">
+                                            Other
+                                        </option>
+
+                                    </select>
+
+                                </div>
+                            )}
+
+                            {/* Partial Paid & Udhar Details */}
+
+                            {paymentMode === "PARTIAL" && (
+                                <div className="billing-form-group">
+                                    <label>Paid Now (₹) *</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max={totalAmount}
+                                        step="0.01"
+                                        value={partialPaidAmount}
+                                        onChange={(e) =>
+                                            setPartialPaidAmount(e.target.value)
+                                        }
+                                        placeholder="Enter amount received now"
+                                    />
+                                </div>
+                            )}
+
+                            {(paymentMode === "UDHAR" || paymentMode === "PARTIAL") && (
+                                <div className="udhar-details-box">
+                                    <div className="udhar-balance-row">
+                                        <span>Udhar (Balance Due)</span>
+                                        <strong>
+                                            ₹
+                                            {Math.max(
+                                                0,
+                                                totalAmount -
+                                                    (paymentMode === "UDHAR"
+                                                        ? 0
+                                                        : Number(partialPaidAmount || 0))
+                                            ).toLocaleString("en-IN", {
+                                                maximumFractionDigits: 2
+                                            })}
+                                        </strong>
+                                    </div>
+
+                                    <div className="billing-form-group" style={{ marginBottom: "10px" }}>
+                                        <label>Expected Due Date (Optional)</label>
+                                        <input
+                                            type="date"
+                                            min={new Date().toISOString().split("T")[0]}
+                                            value={dueDate}
+                                            onChange={(e) => setDueDate(e.target.value)}
+                                        />
+                                    </div>
+
+                                    <div className="billing-form-group" style={{ marginBottom: 0 }}>
+                                        <label>Udhar Note (Optional)</label>
+                                        <input
+                                            type="text"
+                                            value={creditNote}
+                                            onChange={(e) => setCreditNote(e.target.value)}
+                                            placeholder="e.g. Will pay on 15th"
+                                        />
+                                    </div>
+                                </div>
+                            )}
 
 
                             {/* Bill Discount */}
@@ -1637,6 +1795,10 @@ const Billing = () => {
 
                                 {creatingBill
                                     ? "Creating Bill..."
+                                    : paymentMode === "UDHAR"
+                                    ? "Save Udhar Bill"
+                                    : paymentMode === "PARTIAL"
+                                    ? "Save Partial Bill"
                                     : "Complete Bill"
                                 }
 

@@ -233,7 +233,16 @@ const Invoice = () => {
                                     Status
                                 </strong>
 
-                                <p className="paid-status">
+                                <p
+                                    className="paid-status"
+                                    style={
+                                        bill.paymentStatus === "UNPAID"
+                                            ? { color: "#b91c1c" }
+                                            : bill.paymentStatus === "PARTIAL"
+                                            ? { color: "#b45309" }
+                                            : undefined
+                                    }
+                                >
                                     {
                                         bill.paymentStatus
                                     }
@@ -469,6 +478,38 @@ const Invoice = () => {
                                 </strong>
 
                             </div>
+
+                            <div className="invoice-summary-row">
+                                <span>Amount Paid</span>
+                                <strong style={{ color: "#15803d" }}>
+                                    ₹{money(bill.paidAmount ?? bill.totalAmount)}
+                                </strong>
+                            </div>
+
+                            {Number(bill.dueAmount || 0) > 0 && (
+                                <div className="invoice-summary-row">
+                                    <span style={{ color: "#b45309", fontWeight: 600 }}>
+                                        Balance Due (Udhar)
+                                    </span>
+                                    <strong style={{ color: "#b45309" }}>
+                                        ₹{money(bill.dueAmount)}
+                                    </strong>
+                                </div>
+                            )}
+
+                            {bill.dueDate && Number(bill.dueAmount || 0) > 0 && (
+                                <div className="invoice-summary-row">
+                                    <span>Expected Due Date</span>
+                                    <strong>{bill.dueDate}</strong>
+                                </div>
+                            )}
+
+                            {bill.creditNote && Number(bill.dueAmount || 0) > 0 && (
+                                <div className="invoice-summary-row">
+                                    <span>Udhar Note</span>
+                                    <strong>{bill.creditNote}</strong>
+                                </div>
+                            )}
 
                         </div>
 

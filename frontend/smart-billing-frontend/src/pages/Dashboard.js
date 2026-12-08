@@ -446,6 +446,23 @@ const Dashboard = () => {
                                     </h2>
                                 </div>
 
+                                <div
+                                    className="dashboard-card"
+                                    style={{ cursor: "pointer" }}
+                                    onClick={() => navigate("/bills")}
+                                    title="View Bills & Pending Udhar"
+                                >
+                                    <span className="stat-label-with-dot">
+                                        <span className="stat-dot amber" />
+                                        Udhar Due
+                                    </span>
+                                    <h2>
+                                        {loading
+                                            ? "..."
+                                            : formatCurrency(dashboard.totalUdharDue)}
+                                    </h2>
+                                </div>
+
                                 <div className="dashboard-card">
                                     <span className="stat-label-with-dot">
                                         <span className="stat-dot deep" />
