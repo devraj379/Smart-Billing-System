@@ -7,6 +7,7 @@ import {
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import api from "../services/api";
+import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
 
 import "../styles/Invoice.css";
 
@@ -124,6 +125,20 @@ const Invoice = () => {
                         >
                             🖨 Print Invoice
                         </button>
+
+                        <a
+                            className="invoice-whatsapp-btn"
+                            href={buildBillWhatsAppUrl(bill)}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={
+                                bill.customerPhone
+                                    ? `Send bill to ${bill.customerPhone} on WhatsApp`
+                                    : "Send bill on WhatsApp"
+                            }
+                        >
+                            💬 Send on WhatsApp
+                        </a>
 
                         <button
                             onClick={() =>

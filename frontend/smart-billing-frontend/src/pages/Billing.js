@@ -1433,6 +1433,9 @@ const Billing = () => {
                                                 {
                                                     customer.name
                                                 }
+                                                {customer.phone
+                                                    ? ` (${customer.phone})`
+                                                    : ""}
                                             </option>
 
                                         )

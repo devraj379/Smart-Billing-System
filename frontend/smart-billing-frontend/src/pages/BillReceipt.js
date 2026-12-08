@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
+import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
 
 import "../styles/BillReceipt.css";
 
@@ -66,6 +67,20 @@ const BillReceipt = () => {
                 >
                     🖨 Print Bill
                 </button>
+
+                <a
+                    className="whatsapp-share-btn"
+                    href={buildBillWhatsAppUrl(bill)}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={
+                        bill.customerPhone
+                            ? `Send bill to ${bill.customerPhone} on WhatsApp`
+                            : "Send bill on WhatsApp"
+                    }
+                >
+                    💬 Send on WhatsApp
+                </a>
 
                 <button
                     onClick={() =>

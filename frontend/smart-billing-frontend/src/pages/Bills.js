@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import CollectDueModal from "../components/CollectDueModal";
+import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
 import api from "../services/api";
 
 import "../styles/Bills.css";
@@ -550,6 +551,16 @@ const Bills = () => {
                                                                     💰 Settle
                                                                 </button>
                                                             )}
+
+                                                            <a
+                                                                className="whatsapp-bill-btn"
+                                                                href={buildBillWhatsAppUrl(bill)}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                title="Send bill summary on WhatsApp"
+                                                            >
+                                                                💬
+                                                            </a>
 
                                                             <button
                                                                 onClick={() =>
