@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { buildBillWhatsAppUrl } from "./whatsappHelper";
+import { formatWhatsAppPhone } from "./whatsappHelper";
 
 const money = (value) =>
     Number(value || 0).toLocaleString("en-IN", {
@@ -324,7 +324,19 @@ export const shareOrSendBillPdf = async (bill, shopProfile, brandSettings) => {
     }
 
     doc.save(fileName);
-    const whatsappUrl = buildBillWhatsAppUrl(bill, shopProfile, brandSettings);
+    const whatsappPhone = formatWhatsAppPhone(bill?.customerPhone);
+    const shopTitle = shopProfile?.shopName?.trim() || "QENZIO Smart Billing";
+    const due = Number(bill?.dueAmount || 0);
+    const captionLines = [
+        `*${shopTitle}*`,
+        `Hello ${bill?.customerName || "Customer"}, please find attached your bill PDF (*${fileName}*).`,
+        `Total: ₹${money(bill?.totalAmount)} | Status: ${bill?.paymentStatus || "PAID"}${due > 0 ? ` | Due: ₹${money(due)}` : ""}`
+    ];
+    const encodedCaption = encodeURIComponent(captionLines.join("\n"));
+    const whatsappUrl =
+        whatsappPhone.length >= 10
+            ? `https://wa.me/${whatsappPhone}?text=${encodedCaption}`
+            : `https://wa.me/?text=${encodedCaption}`;
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     return { mode: "downloaded_whatsapp", fileName };
 };

@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import CollectDueModal from "../components/CollectDueModal";
-import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
 import { shareOrSendBillPdf } from "../utils/billPdfGenerator";
 import {
     fetchShopSettings,
@@ -588,26 +587,12 @@ const Bills = () => {
 
                                                             <button
                                                                 type="button"
-                                                                className="pdf-bill-btn"
-                                                                onClick={() => handleSendBillPdf(bill)}
-                                                                title="Send / Download Bill PDF"
-                                                            >
-                                                                📄 PDF
-                                                            </button>
-
-                                                            <a
                                                                 className="whatsapp-bill-btn"
-                                                                href={buildBillWhatsAppUrl(
-                                                                    bill,
-                                                                    resolveBillShopProfile(shopSettings),
-                                                                    shopSettings
-                                                                )}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                                title="Send bill summary on WhatsApp"
+                                                                onClick={() => handleSendBillPdf(bill)}
+                                                                title="Send bill PDF on WhatsApp"
                                                             >
                                                                 💬
-                                                            </a>
+                                                            </button>
 
                                                             <button
                                                                 onClick={() =>

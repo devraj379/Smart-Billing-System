@@ -7,8 +7,7 @@ import {
     getCachedShopSettings,
     resolveBillShopProfile
 } from "../utils/shopSettings";
-import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
-import { downloadBillPdf, shareOrSendBillPdf } from "../utils/billPdfGenerator";
+import { shareOrSendBillPdf } from "../utils/billPdfGenerator";
 
 import "../styles/BillReceipt.css";
 
@@ -75,18 +74,12 @@ const BillReceipt = () => {
 
     const shopProfile = resolveBillShopProfile(shopSettings, useShopDetails);
 
-    const handleDownloadPdf = () => {
-        const { fileName } = downloadBillPdf(bill, shopProfile, shopSettings);
-        setPdfStatus(`Downloaded ${fileName}.`);
-        setTimeout(() => setPdfStatus(""), 4500);
-    };
-
-    const handleSendPdf = async () => {
+    const handleSendWhatsAppPdf = async () => {
         try {
             setSendingPdf(true);
             const result = await shareOrSendBillPdf(bill, shopProfile, shopSettings);
             if (result.mode === "shared") {
-                setPdfStatus(`Shared ${result.fileName} successfully.`);
+                setPdfStatus(`Sent ${result.fileName} via share sheet.`);
             } else if (result.mode === "downloaded_whatsapp") {
                 setPdfStatus(
                     `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in the chat.`
@@ -125,34 +118,17 @@ const BillReceipt = () => {
 
                 <button
                     type="button"
-                    className="pdf-download-btn"
-                    onClick={handleDownloadPdf}
-                >
-                    ⬇ Download PDF
-                </button>
-
-                <button
-                    type="button"
-                    className="pdf-send-btn"
-                    onClick={handleSendPdf}
-                    disabled={sendingPdf}
-                >
-                    {sendingPdf ? "Preparing PDF..." : "📄 Send Bill PDF"}
-                </button>
-
-                <a
                     className="whatsapp-share-btn"
-                    href={buildBillWhatsAppUrl(bill, shopProfile, shopSettings)}
-                    target="_blank"
-                    rel="noreferrer"
+                    onClick={handleSendWhatsAppPdf}
+                    disabled={sendingPdf}
                     title={
                         bill.customerPhone
-                            ? `Send bill to ${bill.customerPhone} on WhatsApp`
-                            : "Send bill on WhatsApp"
+                            ? `Send bill PDF to ${bill.customerPhone} on WhatsApp`
+                            : "Send bill PDF on WhatsApp"
                     }
                 >
-                    💬 WhatsApp Text
-                </a>
+                    {sendingPdf ? "Preparing PDF..." : "💬 Send on WhatsApp"}
+                </button>
 
                 <button
                     onClick={() =>
