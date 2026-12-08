@@ -519,6 +519,7 @@ html[data-theme="dark"] .btn-secondary,
 html[data-theme="dark"] .shop-btn-secondary,
 html[data-theme="dark"] .scanner-cancel-button,
 html[data-theme="dark"] .inventory-cancel-button,
+html[data-theme="dark"] .adjust-stock-button,
 html[data-theme="dark"] .inventory-filters button,
 html[data-theme="dark"] .payments-filters button,
 html[data-theme="dark"] .product-actions button,
@@ -593,6 +594,12 @@ html[data-theme="dark"] .inventory-type.return {
     border: 1px solid rgba(56, 189, 248, 0.4);
 }
 
+html[data-theme="dark"] .product-rank {
+    background: #1e3a5f !important;
+    color: #7dd3fc !important;
+    border: 1px solid #38bdf8;
+}
+
 html[data-theme="dark"] .stock-status.out-of-stock,
 html[data-theme="dark"] .inventory-type.sale,
 html[data-theme="dark"] .inventory-error,
@@ -600,7 +607,9 @@ html[data-theme="dark"] .payments-error,
 html[data-theme="dark"] .reports-error,
 html[data-theme="dark"] .products-error,
 html[data-theme="dark"] .shop-alert.error,
-html[data-theme="dark"] .shop-btn-danger {
+html[data-theme="dark"] .shop-btn-danger,
+html[data-theme="dark"] .btn-delete,
+html[data-theme="dark"] .btn-user-delete {
     background: rgba(220, 38, 38, 0.22);
     color: #fca5a5;
     border: 1px solid rgba(248, 113, 113, 0.4);
