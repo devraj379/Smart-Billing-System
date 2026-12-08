@@ -120,8 +120,10 @@ html[data-theme="dark"] .payments-header h1,
 html[data-theme="dark"] .reports-header h1,
 html[data-theme="dark"] .shop-settings-header h1,
 html[data-theme="dark"] .users-header h1,
+html[data-theme="dark"] .overview-date-title h1,
 html[data-theme="dark"] .section-header h3,
 html[data-theme="dark"] .card-info h3,
+html[data-theme="dark"] .dashboard-card h2,
 html[data-theme="dark"] .calendar-card-header h3,
 html[data-theme="dark"] .calendar-month-bar span,
 html[data-theme="dark"] .quick-links-card h3 {
@@ -149,12 +151,14 @@ html[data-theme="dark"] .calendar-weekdays span {
 }
 
 /* Cards, Panels & Containers */
+html[data-theme="dark"] .dashboard-card,
 html[data-theme="dark"] .calendar-card,
 html[data-theme="dark"] .quick-links-card,
 html[data-theme="dark"] .summary-card,
 html[data-theme="dark"] .dashboard-section,
 html[data-theme="dark"] .billing-main-card,
 html[data-theme="dark"] .billing-summary-card,
+html[data-theme="dark"] .pos-modal,
 html[data-theme="dark"] .bills-table-card,
 html[data-theme="dark"] .bills-filters,
 html[data-theme="dark"] .stat-card,
@@ -184,6 +188,70 @@ html[data-theme="dark"] .category-modal-card {
     border-color: #293548 !important;
     color: #f1f5f9 !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .dashboard-card.highlighted {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .stat-label-with-dot,
+html[data-theme="dark"] .last-updated {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .overview-eyebrow {
+    color: #38bdf8;
+}
+
+html[data-theme="dark"] .bills-count-pill {
+    background: #162238;
+    border-color: #1e3a5f;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .refresh-button,
+html[data-theme="dark"] .section-link-btn,
+html[data-theme="dark"] .bills-export-button,
+html[data-theme="dark"] .bills-filters button {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .refresh-button:hover:not(:disabled),
+html[data-theme="dark"] .section-link-btn:hover,
+html[data-theme="dark"] .bills-export-button:hover,
+html[data-theme="dark"] .bills-filters button:hover {
+    background: #273449;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .quick-product-picker {
+    background: #162033;
+    border-color: #1e3a5f;
+}
+
+html[data-theme="dark"] .quick-product-picker label {
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .payment-mode-tab:not(.active) {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .payment-mode-tab:not(.active):hover {
+    background: #273449;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .udhar-details-box {
+    background: rgba(217, 119, 6, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
 }
 
 html[data-theme="dark"] .collect-due-modal-header,
@@ -457,9 +525,12 @@ html[data-theme="dark"] .login-input-icon {
 
 /* ==========================================================================
    KEEP PRINTABLE PAPER WHITE IN DARK MODE
-   Thermal Receipts, A4 Invoices, Shop Preview Receipt, and Barcode Stickers
+   Thermal Receipts (.thermal-receipt), A4 Invoices (.invoice-card),
+   Shop Preview Receipt, and Barcode Stickers
    ========================================================================== */
+html[data-theme="dark"] .thermal-receipt,
 html[data-theme="dark"] .receipt-paper,
+html[data-theme="dark"] .invoice-card,
 html[data-theme="dark"] .invoice-paper,
 html[data-theme="dark"] .shop-preview-paper,
 html[data-theme="dark"] .barcode-sticker-card {
@@ -468,20 +539,39 @@ html[data-theme="dark"] .barcode-sticker-card {
     border-color: #cbd5e1 !important;
 }
 
-html[data-theme="dark"] .receipt-paper *,
-html[data-theme="dark"] .invoice-paper *,
-html[data-theme="dark"] .shop-preview-paper * {
-    color: inherit;
+html[data-theme="dark"] .thermal-receipt h1,
+html[data-theme="dark"] .thermal-receipt h2,
+html[data-theme="dark"] .thermal-receipt h3,
+html[data-theme="dark"] .thermal-receipt h4,
+html[data-theme="dark"] .thermal-receipt p,
+html[data-theme="dark"] .receipt-paper h1,
+html[data-theme="dark"] .receipt-paper h2,
+html[data-theme="dark"] .receipt-paper p,
+html[data-theme="dark"] .invoice-card h1,
+html[data-theme="dark"] .invoice-card h2,
+html[data-theme="dark"] .invoice-card h3,
+html[data-theme="dark"] .invoice-card h4,
+html[data-theme="dark"] .invoice-card p,
+html[data-theme="dark"] .invoice-card strong,
+html[data-theme="dark"] .shop-preview-paper h1,
+html[data-theme="dark"] .shop-preview-paper h2,
+html[data-theme="dark"] .shop-preview-paper h3,
+html[data-theme="dark"] .shop-preview-paper p {
+    color: #0f172a !important;
 }
 
+html[data-theme="dark"] .thermal-receipt table th,
 html[data-theme="dark"] .receipt-paper table th,
+html[data-theme="dark"] .invoice-card table th,
 html[data-theme="dark"] .invoice-paper table th {
     background: #f8fafc !important;
     color: #0f172a !important;
     border-color: #cbd5e1 !important;
 }
 
+html[data-theme="dark"] .thermal-receipt table td,
 html[data-theme="dark"] .receipt-paper table td,
+html[data-theme="dark"] .invoice-card table td,
 html[data-theme="dark"] .invoice-paper table td {
     color: #0f172a !important;
     border-color: #e2e8f0 !important;
