@@ -675,6 +675,8 @@ const Products = () => {
                                     Manage Product Categories
                                 </h3>
                                 <button
+                                    type="button"
+                                    className="category-modal-close-btn"
                                     onClick={() => setShowCategoryModal(false)}
                                     style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer" }}
                                 >
@@ -685,6 +687,7 @@ const Products = () => {
                             <div style={{ padding: "16px 20px", overflowY: "auto", flex: 1 }}>
                                 {/* Add category form */}
                                 <form
+                                    className="category-modal-add-box"
                                     onSubmit={handleCreateCategory}
                                     style={{
                                         background: "#f9fafb",
@@ -696,7 +699,7 @@ const Products = () => {
                                         gap: "10px"
                                     }}
                                 >
-                                    <h4 style={{ margin: 0, fontSize: "0.95rem", color: "#374151" }}>
+                                    <h4 className="category-modal-heading" style={{ margin: 0, fontSize: "0.95rem", color: "#374151" }}>
                                         + Add New Category
                                     </h4>
                                     <input
@@ -741,7 +744,7 @@ const Products = () => {
                                 </form>
 
                                 {/* List existing */}
-                                <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem", color: "#374151" }}>
+                                <h4 className="category-modal-heading" style={{ margin: "0 0 10px 0", fontSize: "0.95rem", color: "#374151" }}>
                                     Existing Categories ({categories.length})
                                 </h4>
                                 {categories.length === 0 ? (
@@ -750,6 +753,7 @@ const Products = () => {
                                     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                                         {categories.map((c) => (
                                             <div
+                                                className="category-modal-row"
                                                 key={c.id}
                                                 style={{
                                                     display: "flex",
@@ -790,6 +794,7 @@ const Products = () => {
                             </div>
 
                             <div
+                                className="category-modal-footer"
                                 style={{
                                     padding: "12px 20px",
                                     borderTop: "1px solid #e5e7eb",
@@ -798,6 +803,8 @@ const Products = () => {
                                 }}
                             >
                                 <button
+                                    type="button"
+                                    className="category-modal-footer-close"
                                     onClick={() => setShowCategoryModal(false)}
                                     style={{
                                         background: "#f3f4f6",

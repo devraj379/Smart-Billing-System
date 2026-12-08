@@ -141,13 +141,48 @@ html[data-theme="dark"] .reports-header p,
 html[data-theme="dark"] .shop-settings-header p,
 html[data-theme="dark"] .users-header p,
 html[data-theme="dark"] .section-header p,
+html[data-theme="dark"] .reports-section-header p,
+html[data-theme="dark"] .today-payment-header p,
+html[data-theme="dark"] .inventory-modal-header p,
 html[data-theme="dark"] .card-info span,
 html[data-theme="dark"] .cart-header span,
 html[data-theme="dark"] .cart-empty,
 html[data-theme="dark"] .barcode-field-hint,
 html[data-theme="dark"] .shop-field small,
+html[data-theme="dark"] .shop-logo-controls small,
+html[data-theme="dark"] .shop-logo-placeholder,
+html[data-theme="dark"] .shop-toggle-label span,
+html[data-theme="dark"] .stat-card p,
+html[data-theme="dark"] .user-stat-card p,
+html[data-theme="dark"] .inventory-summary-card span,
+html[data-theme="dark"] .payment-card span,
+html[data-theme="dark"] .today-payment-card span,
+html[data-theme="dark"] .report-card span,
+html[data-theme="dark"] .report-card small,
 html[data-theme="dark"] .calendar-weekdays span {
     color: #94a3b8;
+}
+
+html[data-theme="dark"] .stat-card h3,
+html[data-theme="dark"] .user-stat-card h3,
+html[data-theme="dark"] .inventory-summary-card strong,
+html[data-theme="dark"] .payment-card strong,
+html[data-theme="dark"] .today-payment-card strong,
+html[data-theme="dark"] .report-card strong,
+html[data-theme="dark"] .reports-section-header h2,
+html[data-theme="dark"] .today-payment-header h2,
+html[data-theme="dark"] .shop-toggle-label strong,
+html[data-theme="dark"] .shop-preview-card h3,
+html[data-theme="dark"] .customers-empty h3,
+html[data-theme="dark"] .reports-empty h3,
+html[data-theme="dark"] .inventory-modal-header h2,
+html[data-theme="dark"] .collect-due-modal-header h3 {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .shop-section-heading {
+    color: #38bdf8;
+    border-bottom-color: #1e3a5f;
 }
 
 /* Cards, Panels & Containers */
@@ -164,21 +199,39 @@ html[data-theme="dark"] .bills-filters,
 html[data-theme="dark"] .stat-card,
 html[data-theme="dark"] .customers-search-card,
 html[data-theme="dark"] .customers-table-card,
+html[data-theme="dark"] .customers-loading,
+html[data-theme="dark"] .customers-empty,
+html[data-theme="dark"] .products-table-section,
 html[data-theme="dark"] .products-table-card,
+html[data-theme="dark"] .products-toolbar,
 html[data-theme="dark"] .products-controls,
+html[data-theme="dark"] .products-message,
 html[data-theme="dark"] .product-form,
 html[data-theme="dark"] .inventory-card,
+html[data-theme="dark"] .inventory-summary-card,
+html[data-theme="dark"] .inventory-filters,
 html[data-theme="dark"] .inventory-table-card,
+html[data-theme="dark"] .inventory-empty,
+html[data-theme="dark"] .inventory-modal,
+html[data-theme="dark"] .payment-card,
+html[data-theme="dark"] .today-payment-card,
+html[data-theme="dark"] .payments-filters,
 html[data-theme="dark"] .payments-table-card,
+html[data-theme="dark"] .payments-empty,
 html[data-theme="dark"] .payment-stat-card,
+html[data-theme="dark"] .reports-section,
 html[data-theme="dark"] .report-card,
 html[data-theme="dark"] .reports-card,
+html[data-theme="dark"] .reports-empty,
 html[data-theme="dark"] .custom-report-result,
+html[data-theme="dark"] .shop-settings-loading,
 html[data-theme="dark"] .shop-settings-form-card,
 html[data-theme="dark"] .shop-preview-card,
 html[data-theme="dark"] .user-stat-card,
 html[data-theme="dark"] .users-filters-card,
 html[data-theme="dark"] .users-table-card,
+html[data-theme="dark"] .users-loading,
+html[data-theme="dark"] .users-empty,
 html[data-theme="dark"] .scanner-modal,
 html[data-theme="dark"] .customer-modal,
 html[data-theme="dark"] .user-modal,
@@ -188,6 +241,62 @@ html[data-theme="dark"] .category-modal-card {
     border-color: #293548 !important;
     color: #f1f5f9 !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .udhar-stat-card {
+    background: rgba(217, 119, 6, 0.16) !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
+}
+
+html[data-theme="dark"] .udhar-stat-card h3 {
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .udhar-stat-card p {
+    color: #fde68a !important;
+}
+
+html[data-theme="dark"] .category-modal-add-box,
+html[data-theme="dark"] .category-modal-row {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .category-modal-heading {
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .category-modal-row strong {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .category-modal-row p,
+html[data-theme="dark"] .category-modal-card small {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .category-modal-footer {
+    border-top-color: #334155 !important;
+}
+
+html[data-theme="dark"] .collect-due-summary-box {
+    background: rgba(217, 119, 6, 0.16) !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .collect-due-summary-box strong {
+    color: #fde68a !important;
+}
+
+html[data-theme="dark"] .collect-due-modal-header small,
+html[data-theme="dark"] .collect-due-summary-box span {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .collect-due-modal-card label {
+    color: #e2e8f0 !important;
 }
 
 html[data-theme="dark"] .dashboard-card.highlighted {
@@ -339,6 +448,7 @@ html[data-theme="dark"] .products-table th,
 html[data-theme="dark"] .inventory-table th,
 html[data-theme="dark"] .payments-table th,
 html[data-theme="dark"] .reports-table th,
+html[data-theme="dark"] .top-products-table th,
 html[data-theme="dark"] .users-table th,
 html[data-theme="dark"] .table thead th {
     background: #1e293b;
@@ -354,6 +464,7 @@ html[data-theme="dark"] .products-table td,
 html[data-theme="dark"] .inventory-table td,
 html[data-theme="dark"] .payments-table td,
 html[data-theme="dark"] .reports-table td,
+html[data-theme="dark"] .top-products-table td,
 html[data-theme="dark"] .users-table td,
 html[data-theme="dark"] .table td {
     color: #e2e8f0;
@@ -368,6 +479,7 @@ html[data-theme="dark"] .customers-table tbody tr:hover,
 html[data-theme="dark"] .products-table tbody tr:hover,
 html[data-theme="dark"] .inventory-table tbody tr:hover,
 html[data-theme="dark"] .payments-table tbody tr:hover,
+html[data-theme="dark"] .top-products-table tbody tr:hover,
 html[data-theme="dark"] .users-table tbody tr:hover {
     background: #1e293b;
 }
@@ -403,17 +515,28 @@ html[data-theme="dark"] label {
 html[data-theme="dark"] .cancel-button,
 html[data-theme="dark"] .btn-clear-search,
 html[data-theme="dark"] .btn-clear-filters,
+html[data-theme="dark"] .btn-secondary,
 html[data-theme="dark"] .shop-btn-secondary,
 html[data-theme="dark"] .scanner-cancel-button,
+html[data-theme="dark"] .inventory-cancel-button,
+html[data-theme="dark"] .inventory-filters button,
+html[data-theme="dark"] .payments-filters button,
+html[data-theme="dark"] .product-actions button,
+html[data-theme="dark"] .barcode-tool-btn.secondary,
 html[data-theme="dark"] .barcode-action-btn,
+html[data-theme="dark"] .category-modal-close-btn,
+html[data-theme="dark"] .category-modal-footer-close,
+html[data-theme="dark"] .collect-due-cancel-btn,
+html[data-theme="dark"] .collect-due-close-btn,
+html[data-theme="dark"] .inventory-modal-close,
 html[data-theme="dark"] .customer-modal-close,
 html[data-theme="dark"] .user-modal-close,
 html[data-theme="dark"] .scanner-close,
 html[data-theme="dark"] .receipt-actions button:not(.whatsapp-share-btn):not(.receipt-theme-toggle),
 html[data-theme="dark"] .invoice-actions button:not(.invoice-whatsapp-btn) {
-    background: #1e293b;
-    color: #e2e8f0;
-    border: 1px solid #334155;
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #334155 !important;
 }
 
 html[data-theme="dark"] .receipt-shop-toggle,
@@ -427,9 +550,60 @@ html[data-theme="dark"] .receipt-theme-toggle {
 html[data-theme="dark"] .receipt-actions button:hover:not(.whatsapp-share-btn),
 html[data-theme="dark"] .invoice-actions button:hover:not(.invoice-whatsapp-btn),
 html[data-theme="dark"] .shop-btn-secondary:hover,
-html[data-theme="dark"] .cancel-button:hover {
-    background: #293548;
-    border-color: #38bdf8;
+html[data-theme="dark"] .cancel-button:hover,
+html[data-theme="dark"] .product-actions button:hover,
+html[data-theme="dark"] .inventory-filters button:hover,
+html[data-theme="dark"] .payments-filters button:hover,
+html[data-theme="dark"] .category-modal-footer-close:hover {
+    background: #293548 !important;
+    border-color: #38bdf8 !important;
+}
+
+/* Status & Inventory / Payment / Customer Pills */
+html[data-theme="dark"] .stock-status.in-stock,
+html[data-theme="dark"] .inventory-type.stock_in,
+html[data-theme="dark"] .payment-status.success,
+html[data-theme="dark"] .customer-udhar-badge.clear,
+html[data-theme="dark"] .inventory-success,
+html[data-theme="dark"] .shop-alert.success {
+    background: rgba(22, 163, 74, 0.22);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+html[data-theme="dark"] .stock-status.low-stock,
+html[data-theme="dark"] .inventory-type.adjustment,
+html[data-theme="dark"] .btn-udhar-filter,
+html[data-theme="dark"] .customer-udhar-badge.due {
+    background: rgba(217, 119, 6, 0.22);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+html[data-theme="dark"] .btn-udhar-filter.active,
+html[data-theme="dark"] .btn-udhar-filter:hover {
+    background: rgba(217, 119, 6, 0.35);
+    border-color: #f59e0b;
+    color: #fef3c7;
+}
+
+html[data-theme="dark"] .inventory-type.return {
+    background: rgba(14, 165, 233, 0.22);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+html[data-theme="dark"] .stock-status.out-of-stock,
+html[data-theme="dark"] .inventory-type.sale,
+html[data-theme="dark"] .inventory-error,
+html[data-theme="dark"] .payments-error,
+html[data-theme="dark"] .reports-error,
+html[data-theme="dark"] .products-error,
+html[data-theme="dark"] .shop-alert.error,
+html[data-theme="dark"] .shop-btn-danger {
+    background: rgba(220, 38, 38, 0.22);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.4);
 }
 
 /* Badges & Status Pills */
@@ -544,6 +718,8 @@ html[data-theme="dark"] .thermal-receipt h2,
 html[data-theme="dark"] .thermal-receipt h3,
 html[data-theme="dark"] .thermal-receipt h4,
 html[data-theme="dark"] .thermal-receipt p,
+html[data-theme="dark"] .thermal-receipt label,
+html[data-theme="dark"] .thermal-receipt strong,
 html[data-theme="dark"] .receipt-paper h1,
 html[data-theme="dark"] .receipt-paper h2,
 html[data-theme="dark"] .receipt-paper p,
@@ -552,12 +728,26 @@ html[data-theme="dark"] .invoice-card h2,
 html[data-theme="dark"] .invoice-card h3,
 html[data-theme="dark"] .invoice-card h4,
 html[data-theme="dark"] .invoice-card p,
+html[data-theme="dark"] .invoice-card label,
 html[data-theme="dark"] .invoice-card strong,
 html[data-theme="dark"] .shop-preview-paper h1,
 html[data-theme="dark"] .shop-preview-paper h2,
 html[data-theme="dark"] .shop-preview-paper h3,
-html[data-theme="dark"] .shop-preview-paper p {
+html[data-theme="dark"] .shop-preview-paper h4,
+html[data-theme="dark"] .shop-preview-paper p,
+html[data-theme="dark"] .shop-preview-paper .preview-sample-line,
+html[data-theme="dark"] .shop-preview-paper .preview-thanks,
+html[data-theme="dark"] .shop-preview-paper .preview-brand-footer,
+html[data-theme="dark"] .barcode-sticker-card h3,
+html[data-theme="dark"] .barcode-sticker-card h4,
+html[data-theme="dark"] .barcode-sticker-card p,
+html[data-theme="dark"] .barcode-sticker-title,
+html[data-theme="dark"] .barcode-human-text {
     color: #0f172a !important;
+}
+
+html[data-theme="dark"] .shop-preview-paper .brand-lowercase {
+    color: #0369a1 !important;
 }
 
 html[data-theme="dark"] .thermal-receipt table th,

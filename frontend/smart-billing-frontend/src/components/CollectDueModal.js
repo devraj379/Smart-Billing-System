@@ -116,6 +116,7 @@ const CollectDueModal = ({ bill, isOpen, onClose, onSuccess }) => {
                     </div>
                     <button
                         type="button"
+                        className="collect-due-close-btn"
                         onClick={onClose}
                         disabled={submitting}
                         style={{
@@ -149,6 +150,7 @@ const CollectDueModal = ({ bill, isOpen, onClose, onSuccess }) => {
                     )}
 
                     <div
+                        className="collect-due-summary-box"
                         style={{
                             background: "#fffbeb",
                             border: "1px solid #fde68a",
@@ -279,6 +281,7 @@ const CollectDueModal = ({ bill, isOpen, onClose, onSuccess }) => {
                     >
                         <button
                             type="button"
+                            className="collect-due-cancel-btn"
                             onClick={onClose}
                             disabled={submitting}
                             style={{
