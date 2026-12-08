@@ -7,15 +7,19 @@ import {
     FiEyeOff,
     FiArrowRight,
     FiAlertCircle,
-    FiCheckCircle
+    FiCheckCircle,
+    FiMoon,
+    FiSun
 } from "react-icons/fi";
 import api from "../services/api";
+import { useTheme } from "../context/ThemeContext";
 import QenzioBrand from "../components/QenzioBrand";
 import BrandAttributionFooter from "../components/BrandAttributionFooter";
 import "../styles/Login.css";
 
 function Login() {
     const navigate = useNavigate();
+    const { isDark, toggleTheme } = useTheme();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -57,6 +61,18 @@ function Login() {
 
     return (
         <div className="login-page">
+            <button
+                type="button"
+                className="login-theme-toggle"
+                onClick={toggleTheme}
+                aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                aria-pressed={isDark}
+                data-testid="theme-toggle-btn"
+            >
+                {isDark ? <FiSun size={14} /> : <FiMoon size={14} />}
+                <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
+            </button>
+
             <div className="login-card-shell">
                 {/* Left Sea-Blue Brand Showcase */}
                 <div className="login-brand-panel">

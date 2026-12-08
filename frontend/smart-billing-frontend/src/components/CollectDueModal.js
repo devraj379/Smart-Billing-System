@@ -84,6 +84,7 @@ const CollectDueModal = ({ bill, isOpen, onClose, onSuccess }) => {
             onClick={onClose}
         >
             <div
+                className="collect-due-modal-card"
                 style={{
                     background: "#ffffff",
                     borderRadius: "14px",
@@ -95,6 +96,7 @@ const CollectDueModal = ({ bill, isOpen, onClose, onSuccess }) => {
                 onClick={(e) => e.stopPropagation()}
             >
                 <div
+                    className="collect-due-modal-header"
                     style={{
                         display: "flex",
                         justifyContent: "space-between",

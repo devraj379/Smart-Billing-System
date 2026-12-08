@@ -1,10 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { FiCalendar, FiShield, FiBriefcase } from "react-icons/fi";
+import { FiCalendar, FiShield, FiBriefcase, FiMoon, FiSun } from "react-icons/fi";
+import { useTheme } from "../context/ThemeContext";
 import QenzioBrand from "./QenzioBrand";
 
 function Navbar() {
     const navigate = useNavigate();
+    const { isDark, toggleTheme } = useTheme();
 
     const userName = localStorage.getItem("userName") || "User";
     const userRole = localStorage.getItem("userRole") || "USER";
@@ -28,7 +30,7 @@ function Navbar() {
         <header className="navbar">
             <div className="navbar-left">
                 <QenzioBrand
-                    variant="dark"
+                    variant={isDark ? "light" : "dark"}
                     size="sm"
                     onClick={() => navigate("/dashboard")}
                 />
@@ -36,6 +38,19 @@ function Navbar() {
             </div>
 
             <div className="navbar-right">
+                <button
+                    type="button"
+                    className="theme-toggle-btn"
+                    onClick={toggleTheme}
+                    aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                    aria-pressed={isDark}
+                    title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                    data-testid="theme-toggle-btn"
+                >
+                    {isDark ? <FiSun size={14} /> : <FiMoon size={14} />}
+                    <span>{isDark ? "Light" : "Dark"}</span>
+                </button>
+
                 <div className="navbar-role-pill">
                     <span className="navbar-role-dot" />
                     {isAdmin ? <FiShield size={13} /> : <FiBriefcase size={13} />}

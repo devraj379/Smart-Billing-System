@@ -648,6 +648,7 @@ const Products = () => {
                         }}
                     >
                         <div
+                            className="category-modal-card"
                             style={{
                                 background: "#ffffff",
                                 borderRadius: "14px",
@@ -661,6 +662,7 @@ const Products = () => {
                             }}
                         >
                             <div
+                                className="category-modal-header"
                                 style={{
                                     display: "flex",
                                     justifyContent: "space-between",

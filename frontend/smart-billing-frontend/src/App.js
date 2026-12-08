@@ -5,6 +5,7 @@ import {
     Route,
     Navigate
 } from "react-router-dom";
+import { ThemeProvider } from "./context/ThemeContext";
 
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -46,7 +47,8 @@ function RootRedirect() {
 
 function App() {
     return (
-        <BrowserRouter>
+        <ThemeProvider>
+            <BrowserRouter>
             <Routes>
                 {/* Public Route */}
                 <Route
@@ -83,7 +85,8 @@ function App() {
                 <Route path="/" element={<RootRedirect />} />
                 <Route path="*" element={<RootRedirect />} />
             </Routes>
-        </BrowserRouter>
+            </BrowserRouter>
+        </ThemeProvider>
     );
 }
 

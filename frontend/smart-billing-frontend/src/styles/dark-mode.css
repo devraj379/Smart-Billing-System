@@ -1,0 +1,503 @@
+/* ==========================================================================
+   QENZIO Smart Billing - Dark Mode Stylesheet (activated via html[data-theme="dark"])
+   Preserves paper-white print layouts (.receipt-paper, .invoice-paper, barcode stickers)
+   ========================================================================== */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] body,
+body.dark-mode {
+    background-color: #0b1120;
+    color: #f1f5f9;
+}
+
+/* Main Shell & Backgrounds */
+html[data-theme="dark"] .dashboard-container {
+    background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+}
+
+html[data-theme="dark"] .dashboard-main,
+html[data-theme="dark"] .dashboard-content,
+html[data-theme="dark"] .billing-content,
+html[data-theme="dark"] .bills-content,
+html[data-theme="dark"] .customers-page,
+html[data-theme="dark"] .products-content,
+html[data-theme="dark"] .add-product-content,
+html[data-theme="dark"] .inventory-content,
+html[data-theme="dark"] .payments-content,
+html[data-theme="dark"] .reports-content,
+html[data-theme="dark"] .shop-settings-content,
+html[data-theme="dark"] .users-page,
+html[data-theme="dark"] .invoice-content,
+html[data-theme="dark"] .receipt-page {
+    background-color: transparent;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .receipt-page {
+    background: #0b1120;
+}
+
+/* Sticky Top Navbar */
+html[data-theme="dark"] .navbar {
+    background: #0f172a;
+    border-bottom-color: #1e3a5f;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .navbar-tagline-pill {
+    background: rgba(14, 165, 233, 0.16);
+    border-color: #1e40af;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .navbar-role-pill {
+    background: #162238;
+    border-color: #1e3a5f;
+    color: #bae6fd;
+}
+
+html[data-theme="dark"] .navbar-role-dot {
+    background: #38bdf8;
+}
+
+html[data-theme="dark"] .navbar-date-badge {
+    background: #162238;
+    border-color: #1e3a5f;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .theme-toggle-btn,
+html[data-theme="dark"] .login-theme-toggle {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #fde047;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .theme-toggle-btn:hover,
+html[data-theme="dark"] .login-theme-toggle:hover {
+    background: #283548;
+    border-color: #7dd3fc;
+}
+
+html[data-theme="dark"] .user-details strong {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .user-details span.user-role-status {
+    color: #94a3b8;
+}
+
+/* Sidebar */
+html[data-theme="dark"] .sidebar {
+    background: linear-gradient(175deg, #082f49 0%, #0c4a6e 60%, #075985 100%);
+    border-right-color: rgba(56, 189, 248, 0.22);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .sidebar-link.active {
+    background: #0f172a;
+    color: #38bdf8;
+    border-color: #38bdf8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Headings & Muted Copy */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] .billing-header h1,
+html[data-theme="dark"] .bills-header h1,
+html[data-theme="dark"] .customers-header h1,
+html[data-theme="dark"] .products-header h1,
+html[data-theme="dark"] .add-product-header h1,
+html[data-theme="dark"] .inventory-header h1,
+html[data-theme="dark"] .payments-header h1,
+html[data-theme="dark"] .reports-header h1,
+html[data-theme="dark"] .shop-settings-header h1,
+html[data-theme="dark"] .users-header h1,
+html[data-theme="dark"] .section-header h3,
+html[data-theme="dark"] .card-info h3,
+html[data-theme="dark"] .calendar-card-header h3,
+html[data-theme="dark"] .calendar-month-bar span,
+html[data-theme="dark"] .quick-links-card h3 {
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .billing-header p,
+html[data-theme="dark"] .bills-header p,
+html[data-theme="dark"] .customers-header p,
+html[data-theme="dark"] .products-header p,
+html[data-theme="dark"] .add-product-header p,
+html[data-theme="dark"] .inventory-header p,
+html[data-theme="dark"] .payments-header p,
+html[data-theme="dark"] .reports-header p,
+html[data-theme="dark"] .shop-settings-header p,
+html[data-theme="dark"] .users-header p,
+html[data-theme="dark"] .section-header p,
+html[data-theme="dark"] .card-info span,
+html[data-theme="dark"] .cart-header span,
+html[data-theme="dark"] .cart-empty,
+html[data-theme="dark"] .barcode-field-hint,
+html[data-theme="dark"] .shop-field small,
+html[data-theme="dark"] .calendar-weekdays span {
+    color: #94a3b8;
+}
+
+/* Cards, Panels & Containers */
+html[data-theme="dark"] .calendar-card,
+html[data-theme="dark"] .quick-links-card,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .dashboard-section,
+html[data-theme="dark"] .billing-main-card,
+html[data-theme="dark"] .billing-summary-card,
+html[data-theme="dark"] .bills-table-card,
+html[data-theme="dark"] .bills-filters,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .customers-search-card,
+html[data-theme="dark"] .customers-table-card,
+html[data-theme="dark"] .products-table-card,
+html[data-theme="dark"] .products-controls,
+html[data-theme="dark"] .product-form,
+html[data-theme="dark"] .inventory-card,
+html[data-theme="dark"] .inventory-table-card,
+html[data-theme="dark"] .payments-table-card,
+html[data-theme="dark"] .payment-stat-card,
+html[data-theme="dark"] .report-card,
+html[data-theme="dark"] .reports-card,
+html[data-theme="dark"] .custom-report-result,
+html[data-theme="dark"] .shop-settings-form-card,
+html[data-theme="dark"] .shop-preview-card,
+html[data-theme="dark"] .user-stat-card,
+html[data-theme="dark"] .users-filters-card,
+html[data-theme="dark"] .users-table-card,
+html[data-theme="dark"] .scanner-modal,
+html[data-theme="dark"] .customer-modal,
+html[data-theme="dark"] .user-modal,
+html[data-theme="dark"] .collect-due-modal-card,
+html[data-theme="dark"] .category-modal-card {
+    background: #111827 !important;
+    border-color: #293548 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .collect-due-modal-header,
+html[data-theme="dark"] .category-modal-header,
+html[data-theme="dark"] .customer-modal-header,
+html[data-theme="dark"] .user-modal-header,
+html[data-theme="dark"] .scanner-header {
+    background: #1e293b !important;
+    border-bottom-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Nested Tiles, Calendar Days, Quick Links, Low Stock & Banners */
+html[data-theme="dark"] .calendar-icon-tile,
+html[data-theme="dark"] .product-icon,
+html[data-theme="dark"] .stat-icon,
+html[data-theme="dark"] .user-stat-icon {
+    background: #1e293b;
+    border-color: #334155;
+    color: #38bdf8;
+}
+
+html[data-theme="dark"] .calendar-nav-btn,
+html[data-theme="dark"] .calendar-day-btn,
+html[data-theme="dark"] .quick-link-btn,
+html[data-theme="dark"] .low-stock-item,
+html[data-theme="dark"] .khata-bill-row,
+html[data-theme="dark"] .shop-toggle-banner,
+html[data-theme="dark"] .shop-logo-preview-box,
+html[data-theme="dark"] .available-stock {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .calendar-day-btn:hover:not(:disabled),
+html[data-theme="dark"] .calendar-nav-btn:hover:not(:disabled),
+html[data-theme="dark"] .quick-link-btn:hover {
+    background: #273449;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .calendar-day-btn.today {
+    background: rgba(14, 165, 233, 0.2);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .calendar-day-btn.selected {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .product-info strong,
+html[data-theme="dark"] .khata-bill-meta strong,
+html[data-theme="dark"] .summary-line span,
+html[data-theme="dark"] .summary-total span {
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .product-info span,
+html[data-theme="dark"] .stock-info span,
+html[data-theme="dark"] .khata-bill-meta small,
+html[data-theme="dark"] .khata-bill-note {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .cart-empty {
+    border-color: #334155;
+    background: #0f172a;
+}
+
+/* Tables across all pages */
+html[data-theme="dark"] table {
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .dashboard-bills-table th,
+html[data-theme="dark"] .cart-table th,
+html[data-theme="dark"] .bills-table th,
+html[data-theme="dark"] .customers-table th,
+html[data-theme="dark"] .products-table th,
+html[data-theme="dark"] .inventory-table th,
+html[data-theme="dark"] .payments-table th,
+html[data-theme="dark"] .reports-table th,
+html[data-theme="dark"] .users-table th,
+html[data-theme="dark"] .table thead th {
+    background: #1e293b;
+    color: #cbd5e1;
+    border-bottom-color: #334155;
+}
+
+html[data-theme="dark"] .dashboard-bills-table td,
+html[data-theme="dark"] .cart-table td,
+html[data-theme="dark"] .bills-table td,
+html[data-theme="dark"] .customers-table td,
+html[data-theme="dark"] .products-table td,
+html[data-theme="dark"] .inventory-table td,
+html[data-theme="dark"] .payments-table td,
+html[data-theme="dark"] .reports-table td,
+html[data-theme="dark"] .users-table td,
+html[data-theme="dark"] .table td {
+    color: #e2e8f0;
+    border-bottom-color: #1f2937;
+    background-color: transparent;
+}
+
+html[data-theme="dark"] .dashboard-bills-table tbody tr:hover,
+html[data-theme="dark"] .cart-table tbody tr:hover,
+html[data-theme="dark"] .bills-table tbody tr:hover,
+html[data-theme="dark"] .customers-table tbody tr:hover,
+html[data-theme="dark"] .products-table tbody tr:hover,
+html[data-theme="dark"] .inventory-table tbody tr:hover,
+html[data-theme="dark"] .payments-table tbody tr:hover,
+html[data-theme="dark"] .users-table tbody tr:hover {
+    background: #1e293b;
+}
+
+/* Inputs, Selects & Textareas */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #64748b !important;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+}
+
+html[data-theme="dark"] label {
+    color: #cbd5e1;
+}
+
+/* Secondary Buttons & Action Bars */
+html[data-theme="dark"] .cancel-button,
+html[data-theme="dark"] .btn-clear-search,
+html[data-theme="dark"] .btn-clear-filters,
+html[data-theme="dark"] .shop-btn-secondary,
+html[data-theme="dark"] .scanner-cancel-button,
+html[data-theme="dark"] .barcode-action-btn,
+html[data-theme="dark"] .customer-modal-close,
+html[data-theme="dark"] .user-modal-close,
+html[data-theme="dark"] .scanner-close,
+html[data-theme="dark"] .receipt-actions button:not(.whatsapp-share-btn):not(.receipt-theme-toggle),
+html[data-theme="dark"] .invoice-actions button:not(.invoice-whatsapp-btn) {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+}
+
+html[data-theme="dark"] .receipt-shop-toggle,
+html[data-theme="dark"] .invoice-shop-toggle,
+html[data-theme="dark"] .receipt-theme-toggle {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .receipt-actions button:hover:not(.whatsapp-share-btn),
+html[data-theme="dark"] .invoice-actions button:hover:not(.invoice-whatsapp-btn),
+html[data-theme="dark"] .shop-btn-secondary:hover,
+html[data-theme="dark"] .cancel-button:hover {
+    background: #293548;
+    border-color: #38bdf8;
+}
+
+/* Badges & Status Pills */
+html[data-theme="dark"] .payment-status.paid,
+html[data-theme="dark"] .bill-status.paid,
+html[data-theme="dark"] .billing-success,
+html[data-theme="dark"] .bills-success,
+html[data-theme="dark"] .form-success,
+html[data-theme="dark"] .alert-success {
+    background: rgba(22, 163, 74, 0.2);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.4);
+}
+
+html[data-theme="dark"] .payment-status.pending,
+html[data-theme="dark"] .payment-status.partial,
+html[data-theme="dark"] .bill-status.partial,
+html[data-theme="dark"] .bills-udhar-pill,
+html[data-theme="dark"] .customer-udhar-badge {
+    background: rgba(217, 119, 6, 0.22);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.45);
+}
+
+html[data-theme="dark"] .payment-status.failed,
+html[data-theme="dark"] .payment-status.unpaid,
+html[data-theme="dark"] .bill-status.unpaid,
+html[data-theme="dark"] .dashboard-error,
+html[data-theme="dark"] .billing-error,
+html[data-theme="dark"] .bills-error,
+html[data-theme="dark"] .form-error,
+html[data-theme="dark"] .alert-error,
+html[data-theme="dark"] .scanner-modal-error {
+    background: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.4);
+}
+
+html[data-theme="dark"] .btn-edit,
+html[data-theme="dark"] .btn-user-edit {
+    background: rgba(2, 132, 199, 0.22);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+html[data-theme="dark"] .btn-khata {
+    background: rgba(217, 119, 6, 0.24);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.45);
+}
+
+/* Login Page Dark Mode */
+html[data-theme="dark"] .login-page {
+    background: linear-gradient(135deg, #090e1a 0%, #0b1120 55%, #0f172a 100%);
+}
+
+html[data-theme="dark"] .login-card-shell {
+    background: #111827;
+    border-color: #1e3a5f;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .login-brand-panel {
+    background: linear-gradient(160deg, #062840 0%, #075985 55%, #0284c7 100%);
+}
+
+html[data-theme="dark"] .login-form-panel {
+    background: #111827;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .login-form-header h2 {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .login-form-header p {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .login-pill {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #0284c7;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .login-field-group label {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .login-input-icon {
+    color: #64748b;
+}
+
+/* ==========================================================================
+   KEEP PRINTABLE PAPER WHITE IN DARK MODE
+   Thermal Receipts, A4 Invoices, Shop Preview Receipt, and Barcode Stickers
+   ========================================================================== */
+html[data-theme="dark"] .receipt-paper,
+html[data-theme="dark"] .invoice-paper,
+html[data-theme="dark"] .shop-preview-paper,
+html[data-theme="dark"] .barcode-sticker-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .receipt-paper *,
+html[data-theme="dark"] .invoice-paper *,
+html[data-theme="dark"] .shop-preview-paper * {
+    color: inherit;
+}
+
+html[data-theme="dark"] .receipt-paper table th,
+html[data-theme="dark"] .invoice-paper table th {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .receipt-paper table td,
+html[data-theme="dark"] .invoice-paper table td {
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+}
+
+@media (max-width: 768px) {
+    .theme-toggle-btn span {
+        display: none;
+    }
+}
+
+@media print {
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .receipt-page,
+    html[data-theme="dark"] .invoice-content {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+}

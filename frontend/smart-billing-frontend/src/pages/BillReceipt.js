@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
+import { useTheme } from "../context/ThemeContext";
 import BrandAttributionFooter from "../components/BrandAttributionFooter";
 import {
     fetchShopSettings,
@@ -15,6 +16,7 @@ const BillReceipt = () => {
 
     const { id } = useParams();
     const navigate = useNavigate();
+    const { isDark, toggleTheme } = useTheme();
 
     const [bill, setBill] = useState(null);
     const [shopSettings, setShopSettings] = useState(() => getCachedShopSettings());
@@ -130,6 +132,17 @@ const BillReceipt = () => {
                     }
                 >
                     New Bill
+                </button>
+
+                <button
+                    type="button"
+                    className="receipt-theme-toggle"
+                    onClick={toggleTheme}
+                    aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                    aria-pressed={isDark}
+                    data-testid="theme-toggle-btn"
+                >
+                    {isDark ? "☀️ Light" : "🌙 Dark"}
                 </button>
 
             </div>

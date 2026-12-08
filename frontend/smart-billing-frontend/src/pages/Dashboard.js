@@ -24,6 +24,7 @@ import {
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import { useTheme } from "../context/ThemeContext";
 import api from "../services/api";
 
 import "../styles/Dashboard.css";
@@ -58,6 +59,7 @@ const Dashboard = () => {
     const [lowStockLoading, setLowStockLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [lastUpdated, setLastUpdated] = useState(null);
+    const { isDark } = useTheme();
 
     // Interactive Calendar State
     const today = useMemo(() => new Date(), []);
@@ -621,19 +623,36 @@ const Dashboard = () => {
                                                 <LineChart data={salesData}>
                                                     <CartesianGrid
                                                         strokeDasharray="3 3"
-                                                        stroke="#e0f2fe"
+                                                        stroke={isDark ? "#1e3a5f" : "#e0f2fe"}
                                                     />
-                                                    <XAxis dataKey="date" />
-                                                    <YAxis />
+                                                    <XAxis
+                                                        dataKey="date"
+                                                        tick={{ fill: isDark ? "#94a3b8" : "#475569", fontSize: 12 }}
+                                                        stroke={isDark ? "#334155" : "#cbd5e1"}
+                                                    />
+                                                    <YAxis
+                                                        tick={{ fill: isDark ? "#94a3b8" : "#475569", fontSize: 12 }}
+                                                        stroke={isDark ? "#334155" : "#cbd5e1"}
+                                                    />
                                                     <Tooltip
                                                         formatter={(value) =>
                                                             formatCurrency(value)
+                                                        }
+                                                        contentStyle={
+                                                            isDark
+                                                                ? {
+                                                                      backgroundColor: "#0f172a",
+                                                                      borderColor: "#1e3a5f",
+                                                                      color: "#f1f5f9",
+                                                                      borderRadius: "10px"
+                                                                  }
+                                                                : undefined
                                                         }
                                                     />
                                                     <Line
                                                         type="monotone"
                                                         dataKey="sales"
-                                                        stroke="#0284c7"
+                                                        stroke={isDark ? "#38bdf8" : "#0284c7"}
                                                         strokeWidth={3}
                                                         dot={{ r: 4 }}
                                                         activeDot={{ r: 6 }}
