@@ -108,17 +108,13 @@ const Invoice = () => {
 
     const shopProfile = resolveBillShopProfile(shopSettings, useShopDetails);
 
-    const handleSendWhatsAppPdf = async () => {
+    const handleSendWhatsAppPdf = () => {
         try {
             setSendingPdf(true);
-            const result = await shareOrSendBillPdf(bill, shopProfile, shopSettings);
-            if (result.mode === "shared") {
-                setPdfStatus(`Sent ${result.fileName} via share sheet.`);
-            } else if (result.mode === "downloaded_whatsapp") {
-                setPdfStatus(
-                    `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in the chat.`
-                );
-            }
+            const result = shareOrSendBillPdf(bill, shopProfile, shopSettings);
+            setPdfStatus(
+                `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in the chat.`
+            );
             setTimeout(() => setPdfStatus(""), 6000);
         } catch (err) {
             console.error("Send Invoice PDF Error:", err);

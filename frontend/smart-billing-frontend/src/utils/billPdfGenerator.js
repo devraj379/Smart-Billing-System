@@ -288,40 +288,21 @@ export const downloadBillPdf = (bill, shopProfile, brandSettings) => {
 };
 
 /**
- * Sends the bill PDF via native Share Sheet (where file sharing is supported)
- * or downloads the PDF + opens WhatsApp chat ready to attach on desktop browsers.
+ * Downloads the generated bill PDF and opens WhatsApp directly with a
+ * pre-filled message referencing the downloaded PDF file.
+ * Skips navigator.share so desktop/mobile browsers launch WhatsApp instead of the OS share menu.
  */
-export const shareOrSendBillPdf = async (bill, shopProfile, brandSettings) => {
-    const { doc, fileName, blob } = createBillPdfDocument(
+export const shareOrSendBillPdf = (
+    bill,
+    shopProfile,
+    brandSettings,
+    targetWindow = null
+) => {
+    const { doc, fileName } = createBillPdfDocument(
         bill,
         shopProfile,
         brandSettings
     );
-
-    if (
-        blob &&
-        typeof File !== "undefined" &&
-        typeof navigator !== "undefined" &&
-        typeof navigator.share === "function" &&
-        typeof navigator.canShare === "function"
-    ) {
-        const pdfFile = new File([blob], fileName, { type: "application/pdf" });
-        try {
-            if (navigator.canShare({ files: [pdfFile] })) {
-                await navigator.share({
-                    title: `Bill ${bill?.invoiceNumber || ""}`.trim(),
-                    text: `Please find attached bill PDF (${fileName}).`,
-                    files: [pdfFile]
-                });
-                return { mode: "shared", fileName };
-            }
-        } catch (shareErr) {
-            if (shareErr?.name === "AbortError") {
-                return { mode: "cancelled", fileName };
-            }
-            // Fall through to desktop download + WhatsApp chat
-        }
-    }
 
     doc.save(fileName);
     const whatsappPhone = formatWhatsAppPhone(bill?.customerPhone);
@@ -337,6 +318,13 @@ export const shareOrSendBillPdf = async (bill, shopProfile, brandSettings) => {
         whatsappPhone.length >= 10
             ? `https://wa.me/${whatsappPhone}?text=${encodedCaption}`
             : `https://wa.me/?text=${encodedCaption}`;
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    return { mode: "downloaded_whatsapp", fileName };
+
+    if (targetWindow && !targetWindow.closed) {
+        targetWindow.opener = null;
+        targetWindow.location.href = whatsappUrl;
+    } else {
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    }
+
+    return { mode: "downloaded_whatsapp", fileName, whatsappUrl };
 };

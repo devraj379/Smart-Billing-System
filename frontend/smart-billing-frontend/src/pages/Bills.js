@@ -151,23 +151,28 @@ const Bills = () => {
     };
 
     const handleSendBillPdf = async (bill) => {
+        // Pre-open tab synchronously during click so async bill fetch never triggers popup blockers
+        const preOpenedTab = window.open("", "_blank");
+        if (preOpenedTab) {
+            preOpenedTab.opener = null;
+        }
         try {
             const fullRes = await api.get(`/bills/${bill.billId}`);
             const shopProfile = resolveBillShopProfile(shopSettings);
-            const result = await shareOrSendBillPdf(
+            const result = shareOrSendBillPdf(
                 fullRes.data,
                 shopProfile,
-                shopSettings
+                shopSettings,
+                preOpenedTab
             );
-            if (result.mode === "shared") {
-                setSuccess(`Shared ${result.fileName} cleanly.`);
-            } else if (result.mode === "downloaded_whatsapp") {
-                setSuccess(
-                    `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in chat.`
-                );
-            }
+            setSuccess(
+                `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in chat.`
+            );
             setTimeout(() => setSuccess(""), 5500);
         } catch (err) {
+            if (preOpenedTab && !preOpenedTab.closed) {
+                preOpenedTab.close();
+            }
             console.error("Send Bill PDF Error:", err);
             setError("Unable to generate bill PDF.");
         }

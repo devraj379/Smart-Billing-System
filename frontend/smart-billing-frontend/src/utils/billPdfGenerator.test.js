@@ -7,7 +7,7 @@ if (!global.TextDecoder) {
     global.TextDecoder = TextDecoder;
 }
 
-const { createBillPdfDocument } = require("./billPdfGenerator");
+const { createBillPdfDocument, shareOrSendBillPdf } = require("./billPdfGenerator");
 
 describe("billPdfGenerator", () => {
     const sampleBill = {
@@ -69,5 +69,46 @@ describe("billPdfGenerator", () => {
         expect(pageContent).toContain("Balance Due");
         expect(pageContent).toContain("qenzio");
         expect(pageContent).toContain("support@qenzio.com");
+    });
+
+    test("shareOrSendBillPdf bypasses navigator.share and opens WhatsApp directly with PDF", () => {
+        const shareMock = jest.fn();
+        const canShareMock = jest.fn(() => true);
+        const openMock = jest.fn();
+        const origShare = navigator.share;
+        const origCanShare = navigator.canShare;
+        const origOpen = window.open;
+
+        Object.defineProperty(navigator, "share", { value: shareMock, configurable: true });
+        Object.defineProperty(navigator, "canShare", { value: canShareMock, configurable: true });
+        window.open = openMock;
+
+        // Avoid browser anchor-download issues in JSDOM by mocking HTMLAnchorElement.click
+        const clickSpy = jest
+            .spyOn(HTMLAnchorElement.prototype, "click")
+            .mockImplementation(() => {});
+
+        try {
+            const result = shareOrSendBillPdf(
+                sampleBill,
+                { shopName: "Royal Garments" },
+                {}
+            );
+
+            expect(shareMock).not.toHaveBeenCalled();
+            expect(openMock).toHaveBeenCalledTimes(1);
+            const [openedUrl, target, features] = openMock.mock.calls[0];
+            expect(openedUrl).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+            expect(decodeURIComponent(openedUrl)).toContain("INV-20261208001.pdf");
+            expect(target).toBe("_blank");
+            expect(features).toBe("noopener,noreferrer");
+            expect(result.mode).toBe("downloaded_whatsapp");
+            expect(result.fileName).toBe("INV-20261208001.pdf");
+        } finally {
+            clickSpy.mockRestore();
+            Object.defineProperty(navigator, "share", { value: origShare, configurable: true });
+            Object.defineProperty(navigator, "canShare", { value: origCanShare, configurable: true });
+            window.open = origOpen;
+        }
     });
 });
