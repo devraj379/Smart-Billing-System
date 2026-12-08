@@ -7,7 +7,7 @@ import {
     getCachedShopSettings,
     resolveBillShopProfile
 } from "../utils/shopSettings";
-import { shareOrSendBillPdf } from "../utils/billPdfGenerator";
+import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
 
 import "../styles/BillReceipt.css";
 
@@ -23,8 +23,6 @@ const BillReceipt = () => {
     );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [pdfStatus, setPdfStatus] = useState("");
-    const [sendingPdf, setSendingPdf] = useState(false);
 
     const loadBill = useCallback(async () => {
         try {
@@ -74,22 +72,6 @@ const BillReceipt = () => {
 
     const shopProfile = resolveBillShopProfile(shopSettings, useShopDetails);
 
-    const handleSendWhatsAppPdf = () => {
-        try {
-            setSendingPdf(true);
-            const result = shareOrSendBillPdf(bill, shopProfile, shopSettings);
-            setPdfStatus(
-                `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in the chat.`
-            );
-            setTimeout(() => setPdfStatus(""), 6000);
-        } catch (err) {
-            console.error("Send Bill PDF Error:", err);
-            setPdfStatus("Unable to generate PDF bill.");
-        } finally {
-            setSendingPdf(false);
-        }
-    };
-
     return (
         <div className="receipt-page">
 
@@ -112,19 +94,19 @@ const BillReceipt = () => {
                     🖨 Print Bill
                 </button>
 
-                <button
-                    type="button"
+                <a
                     className="whatsapp-share-btn"
-                    onClick={handleSendWhatsAppPdf}
-                    disabled={sendingPdf}
+                    href={buildBillWhatsAppUrl(bill, shopProfile, shopSettings)}
+                    target="_blank"
+                    rel="noreferrer"
                     title={
                         bill.customerPhone
-                            ? `Send bill PDF to ${bill.customerPhone} on WhatsApp`
-                            : "Send bill PDF on WhatsApp"
+                            ? `Send bill to ${bill.customerPhone} on WhatsApp`
+                            : "Send bill on WhatsApp"
                     }
                 >
-                    {sendingPdf ? "Preparing PDF..." : "💬 Send on WhatsApp"}
-                </button>
+                    💬 Send on WhatsApp
+                </a>
 
                 <button
                     onClick={() =>
@@ -151,12 +133,6 @@ const BillReceipt = () => {
                 </button>
 
             </div>
-
-            {pdfStatus && (
-                <div className="receipt-pdf-status no-print">
-                    {pdfStatus}
-                </div>
-            )}
 
 
             <div className="thermal-receipt">
