@@ -14,6 +14,7 @@ import {
     resolveBillShopProfile
 } from "../utils/shopSettings";
 import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
+import { downloadBillPdf, shareOrSendBillPdf } from "../utils/billPdfGenerator";
 
 import "../styles/Invoice.css";
 
@@ -29,6 +30,8 @@ const Invoice = () => {
     );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [pdfStatus, setPdfStatus] = useState("");
+    const [sendingPdf, setSendingPdf] = useState(false);
 
 
     useEffect(() => {
@@ -106,6 +109,32 @@ const Invoice = () => {
 
     const shopProfile = resolveBillShopProfile(shopSettings, useShopDetails);
 
+    const handleDownloadPdf = () => {
+        const { fileName } = downloadBillPdf(bill, shopProfile, shopSettings);
+        setPdfStatus(`Downloaded ${fileName}.`);
+        setTimeout(() => setPdfStatus(""), 4500);
+    };
+
+    const handleSendPdf = async () => {
+        try {
+            setSendingPdf(true);
+            const result = await shareOrSendBillPdf(bill, shopProfile, shopSettings);
+            if (result.mode === "shared") {
+                setPdfStatus(`Shared ${result.fileName} successfully.`);
+            } else if (result.mode === "downloaded_whatsapp") {
+                setPdfStatus(
+                    `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in the chat.`
+                );
+            }
+            setTimeout(() => setPdfStatus(""), 6000);
+        } catch (err) {
+            console.error("Send Invoice PDF Error:", err);
+            setPdfStatus("Unable to generate invoice PDF.");
+        } finally {
+            setSendingPdf(false);
+        }
+    };
+
     return (
 
         <div className="dashboard-container">
@@ -147,6 +176,23 @@ const Invoice = () => {
                             🖨 Print Invoice
                         </button>
 
+                        <button
+                            type="button"
+                            className="invoice-pdf-download-btn"
+                            onClick={handleDownloadPdf}
+                        >
+                            ⬇ Download PDF
+                        </button>
+
+                        <button
+                            type="button"
+                            className="invoice-pdf-send-btn"
+                            onClick={handleSendPdf}
+                            disabled={sendingPdf}
+                        >
+                            {sendingPdf ? "Preparing PDF..." : "📄 Send Bill PDF"}
+                        </button>
+
                         <a
                             className="invoice-whatsapp-btn"
                             href={buildBillWhatsAppUrl(bill, shopProfile, shopSettings)}
@@ -158,7 +204,7 @@ const Invoice = () => {
                                     : "Send bill on WhatsApp"
                             }
                         >
-                            💬 Send on WhatsApp
+                            💬 WhatsApp Text
                         </a>
 
                         <button
@@ -178,6 +224,12 @@ const Invoice = () => {
                         </button>
 
                     </div>
+
+                    {pdfStatus && (
+                        <div className="invoice-pdf-status no-print">
+                            {pdfStatus}
+                        </div>
+                    )}
 
 
                     <div className="invoice-card">

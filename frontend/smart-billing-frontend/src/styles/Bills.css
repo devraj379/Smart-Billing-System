@@ -151,6 +151,12 @@
     background: #bbf7d0;
 }
 
+.pdf-bill-btn {
+    border: 1px solid #bae6fd !important;
+    background: #f0f9ff !important;
+    color: #0369a1 !important;
+}
+
 .bill-actions {
     display: flex;
     gap: 6px;

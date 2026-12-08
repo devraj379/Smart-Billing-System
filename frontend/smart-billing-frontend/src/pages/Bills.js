@@ -5,6 +5,7 @@ import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import CollectDueModal from "../components/CollectDueModal";
 import { buildBillWhatsAppUrl } from "../utils/whatsappHelper";
+import { shareOrSendBillPdf } from "../utils/billPdfGenerator";
 import {
     fetchShopSettings,
     getCachedShopSettings,
@@ -148,6 +149,29 @@ const Bills = () => {
             `Payment recorded for ${updatedBill.invoiceNumber}. Remaining due: ₹${money(updatedBill.dueAmount)}`
         );
         setTimeout(() => setSuccess(""), 4000);
+    };
+
+    const handleSendBillPdf = async (bill) => {
+        try {
+            const fullRes = await api.get(`/bills/${bill.billId}`);
+            const shopProfile = resolveBillShopProfile(shopSettings);
+            const result = await shareOrSendBillPdf(
+                fullRes.data,
+                shopProfile,
+                shopSettings
+            );
+            if (result.mode === "shared") {
+                setSuccess(`Shared ${result.fileName} cleanly.`);
+            } else if (result.mode === "downloaded_whatsapp") {
+                setSuccess(
+                    `Downloaded ${result.fileName} and opened WhatsApp — attach the PDF file in chat.`
+                );
+            }
+            setTimeout(() => setSuccess(""), 5500);
+        } catch (err) {
+            console.error("Send Bill PDF Error:", err);
+            setError("Unable to generate bill PDF.");
+        }
     };
 
     const handleExportCSV = () => {
@@ -561,6 +585,15 @@ const Bills = () => {
                                                                     💰 Settle
                                                                 </button>
                                                             )}
+
+                                                            <button
+                                                                type="button"
+                                                                className="pdf-bill-btn"
+                                                                onClick={() => handleSendBillPdf(bill)}
+                                                                title="Send / Download Bill PDF"
+                                                            >
+                                                                📄 PDF
+                                                            </button>
 
                                                             <a
                                                                 className="whatsapp-bill-btn"
