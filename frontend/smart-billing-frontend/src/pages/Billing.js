@@ -107,6 +107,8 @@ const Billing = () => {
         name: "",
         price: "",
         quantity: "1",
+        discountType: "NONE",
+        discount: "0",
         gst: "0"
     });
 
@@ -522,6 +524,9 @@ const Billing = () => {
         const trimmedName = customItem.name.trim();
         const parsedPrice = Number(customItem.price);
         const parsedQty = Number(customItem.quantity || 1);
+        const discountType = customItem.discountType || "NONE";
+        const parsedDiscount =
+            discountType === "NONE" ? 0 : Number(customItem.discount || 0);
         const parsedGst = Number(customItem.gst || 0);
 
         if (!trimmedName) {
@@ -540,12 +545,25 @@ const Billing = () => {
             setError("Quantity must be at least 1.");
             return;
         }
+        if (Number.isNaN(parsedDiscount) || parsedDiscount < 0) {
+            setError("Discount cannot be negative.");
+            return;
+        }
+        if (discountType === "PERCENTAGE" && parsedDiscount > 100) {
+            setError("Percentage discount cannot exceed 100%.");
+            return;
+        }
+        if (discountType === "FIXED" && parsedDiscount > parsedPrice) {
+            setError("Fixed discount cannot exceed item price.");
+            return;
+        }
         if (Number.isNaN(parsedGst) || parsedGst < 0 || parsedGst > 100) {
             setError("GST % must be between 0 and 100.");
             return;
         }
 
         const normalizedPrice = Number(parsedPrice.toFixed(2));
+        const normalizedDiscount = Number(parsedDiscount.toFixed(2));
         const normalizedGst = Number(parsedGst.toFixed(2));
 
         setError("");
@@ -555,6 +573,8 @@ const Billing = () => {
                     entry.isCustom &&
                     entry.name.toLowerCase() === trimmedName.toLowerCase() &&
                     Number(entry.price) === normalizedPrice &&
+                    (entry.discountType || "NONE") === discountType &&
+                    Number(entry.discount || 0) === normalizedDiscount &&
                     Number(entry.gst || 0) === normalizedGst
             );
 
@@ -574,8 +594,8 @@ const Billing = () => {
                     name: trimmedName,
                     sku: "UNLISTED",
                     price: normalizedPrice,
-                    discount: 0,
-                    discountType: "NONE",
+                    discount: normalizedDiscount,
+                    discountType,
                     gst: normalizedGst,
                     quantity: parsedQty,
                     availableQuantity: null
@@ -584,7 +604,14 @@ const Billing = () => {
         });
 
         setSuccess(`Added "${trimmedName}" directly to bill.`);
-        setCustomItem({ name: "", price: "", quantity: "1", gst: "0" });
+        setCustomItem({
+            name: "",
+            price: "",
+            quantity: "1",
+            discountType: "NONE",
+            discount: "0",
+            gst: "0"
+        });
     };
 
 
@@ -914,6 +941,8 @@ const Billing = () => {
                                   productId: null,
                                   customName: item.name,
                                   customPrice: Number(item.price),
+                                  discount: Number(item.discount || 0),
+                                  discountType: item.discountType || "NONE",
                                   gst: Number(item.gst || 0),
                                   quantity: Number(item.quantity)
                               }
@@ -1230,6 +1259,56 @@ const Billing = () => {
                                                     setCustomItem((prev) => ({ ...prev, quantity: e.target.value }))
                                                 }
                                                 data-testid="custom-item-qty"
+                                            />
+                                        </div>
+
+                                        <div className="custom-item-field">
+                                            <label>Discount Type</label>
+                                            <select
+                                                value={customItem.discountType}
+                                                onChange={(e) =>
+                                                    setCustomItem((prev) => ({
+                                                        ...prev,
+                                                        discountType: e.target.value,
+                                                        discount:
+                                                            e.target.value === "NONE" ? "0" : prev.discount
+                                                    }))
+                                                }
+                                                data-testid="custom-item-discount-type"
+                                            >
+                                                <option value="NONE">None</option>
+                                                <option value="PERCENTAGE">% Off</option>
+                                                <option value="FIXED">₹ Off</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="custom-item-field">
+                                            <label>
+                                                Discount{" "}
+                                                {customItem.discountType === "PERCENTAGE"
+                                                    ? "(%)"
+                                                    : customItem.discountType === "FIXED"
+                                                      ? "(₹)"
+                                                      : ""}
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max={
+                                                    customItem.discountType === "PERCENTAGE"
+                                                        ? "100"
+                                                        : undefined
+                                                }
+                                                step="0.01"
+                                                disabled={customItem.discountType === "NONE"}
+                                                value={customItem.discount}
+                                                onChange={(e) =>
+                                                    setCustomItem((prev) => ({
+                                                        ...prev,
+                                                        discount: e.target.value
+                                                    }))
+                                                }
+                                                data-testid="custom-item-discount"
                                             />
                                         </div>
 

@@ -1,5 +1,6 @@
 package com.devraj.smartbilling.dto;
 
+import com.devraj.smartbilling.entity.DiscountType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -22,6 +23,11 @@ public class BillItemRequest {
 
     @DecimalMin(value = "0.0", inclusive = true)
     private BigDecimal customPrice;
+
+    @DecimalMin(value = "0.0", inclusive = true)
+    private BigDecimal discount;
+
+    private DiscountType discountType;
 
     @DecimalMin(value = "0.0", inclusive = true)
     private BigDecimal gst;

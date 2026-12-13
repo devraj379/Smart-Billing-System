@@ -368,57 +368,15 @@ public class BillService {
             );
         }
 
-        BigDecimal originalPrice = product.getPrice();
-        BigDecimal productDiscount = product.getDiscount() != null
-                ? product.getDiscount()
-                : BigDecimal.ZERO;
-        DiscountType productDiscountType = product.getDiscountType() != null
-                ? product.getDiscountType()
-                : DiscountType.NONE;
-
-        BigDecimal productDiscountAmount = BigDecimal.ZERO;
-        BigDecimal unitPriceAfterDiscount = originalPrice;
-
-        switch (productDiscountType) {
-            case PERCENTAGE -> {
-                if (productDiscount.compareTo(BigDecimal.ZERO) > 0) {
-                    if (productDiscount.compareTo(BigDecimal.valueOf(100)) > 0) {
-                        throw new RuntimeException(
-                                "Product percentage discount cannot exceed 100% for: " + product.getName()
-                        );
-                    }
-                    productDiscountAmount = originalPrice
-                            .multiply(productDiscount)
-                            .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-                    unitPriceAfterDiscount = originalPrice.subtract(productDiscountAmount);
-                }
-            }
-            case FIXED -> {
-                productDiscountAmount = productDiscount;
-                unitPriceAfterDiscount = originalPrice.subtract(productDiscountAmount);
-            }
-            case NONE -> {
-                productDiscountAmount = BigDecimal.ZERO;
-                unitPriceAfterDiscount = originalPrice;
-            }
-        }
-
-        if (unitPriceAfterDiscount.compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException(
-                    "Discount cannot be greater than product price for: " + product.getName()
-            );
-        }
-
         BigDecimal gstRate = product.getGst() != null ? product.getGst() : BigDecimal.ZERO;
-        BillItem billItem = buildFinalizedBillItem(
+        BillItem billItem = buildDiscountedBillItem(
                 product,
                 null,
+                product.getName(),
                 requestedQuantity,
-                originalPrice,
-                productDiscount,
-                productDiscountType,
-                productDiscountAmount,
-                unitPriceAfterDiscount,
+                product.getPrice(),
+                product.getDiscount(),
+                product.getDiscountType(),
                 gstRate
         );
 
@@ -454,15 +412,76 @@ public class BillService {
             throw new RuntimeException("GST must be between 0% and 100% for: " + customName);
         }
 
-        return buildFinalizedBillItem(
+        return buildDiscountedBillItem(
                 null,
+                customName,
                 customName,
                 requestedQuantity,
                 customPrice,
-                BigDecimal.ZERO,
-                DiscountType.NONE,
-                BigDecimal.ZERO,
-                customPrice,
+                itemRequest.getDiscount(),
+                itemRequest.getDiscountType(),
+                gstRate
+        );
+    }
+
+    private BillItem buildDiscountedBillItem(
+            Product product,
+            String customProductName,
+            String displayName,
+            int quantity,
+            BigDecimal originalPrice,
+            BigDecimal rawDiscount,
+            DiscountType rawDiscountType,
+            BigDecimal gstRate) {
+
+        BigDecimal itemDiscount = rawDiscount != null ? rawDiscount : BigDecimal.ZERO;
+        if (itemDiscount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new RuntimeException("Discount cannot be negative for: " + displayName);
+        }
+
+        DiscountType discountType = rawDiscountType != null ? rawDiscountType : DiscountType.NONE;
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        BigDecimal unitPriceAfterDiscount = originalPrice;
+
+        switch (discountType) {
+            case PERCENTAGE -> {
+                if (itemDiscount.compareTo(BigDecimal.ZERO) > 0) {
+                    if (itemDiscount.compareTo(BigDecimal.valueOf(100)) > 0) {
+                        throw new RuntimeException(
+                                "Product percentage discount cannot exceed 100% for: " + displayName
+                        );
+                    }
+                    discountAmount = originalPrice
+                            .multiply(itemDiscount)
+                            .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    unitPriceAfterDiscount = originalPrice.subtract(discountAmount);
+                }
+            }
+            case FIXED -> {
+                discountAmount = itemDiscount;
+                unitPriceAfterDiscount = originalPrice.subtract(discountAmount);
+            }
+            case NONE -> {
+                discountAmount = BigDecimal.ZERO;
+                unitPriceAfterDiscount = originalPrice;
+            }
+        }
+
+        if (unitPriceAfterDiscount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new RuntimeException(
+                    "Discount cannot be greater than product price for: " + displayName
+            );
+        }
+
+        return buildFinalizedBillItem(
+                product,
+                customProductName,
+                quantity,
+                originalPrice,
+                itemDiscount,
+                discountType,
+                discountAmount,
+                unitPriceAfterDiscount,
                 gstRate
         );
     }

@@ -255,4 +255,42 @@ class BillServiceTest {
 
         assertThrows(RuntimeException.class, () -> billService.createBill(request));
     }
+
+    @Test
+    @DisplayName("Should apply percentage or fixed discount on unlisted custom POS items")
+    void shouldApplyDiscountOnCustomUnlistedItem() {
+        BillItemRequest customDiscountItem = new BillItemRequest();
+        customDiscountItem.setProductId(null);
+        customDiscountItem.setCustomName("Tailoring Alteration");
+        customDiscountItem.setCustomPrice(new BigDecimal("100.00"));
+        customDiscountItem.setDiscountType(DiscountType.PERCENTAGE);
+        customDiscountItem.setDiscount(new BigDecimal("10"));
+        customDiscountItem.setGst(new BigDecimal("5"));
+        customDiscountItem.setQuantity(2);
+
+        BillRequest request = new BillRequest();
+        request.setCustomerId(1L);
+        request.setUserId(1L);
+        request.setPaymentMethod("CASH");
+        request.setDiscount(BigDecimal.ZERO);
+        request.setDiscountType(DiscountType.NONE);
+        request.setItems(List.of(customDiscountItem));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(billRepository.save(any(Bill.class))).thenAnswer(inv -> {
+            Bill b = inv.getArgument(0);
+            b.setId(107L);
+            return b;
+        });
+
+        BillResponse response = billService.createBill(request);
+
+        assertEquals(new BigDecimal("180.00"), response.getSubtotal());
+        assertEquals(new BigDecimal("9.00"), response.getGstAmount());
+        assertEquals(new BigDecimal("189.00"), response.getTotalAmount());
+        assertEquals("PERCENTAGE", response.getItems().get(0).getDiscountType());
+        assertEquals(new BigDecimal("10.00"), response.getItems().get(0).getDiscountAmount());
+        assertEquals(new BigDecimal("90.00"), response.getItems().get(0).getPrice());
+    }
 }
