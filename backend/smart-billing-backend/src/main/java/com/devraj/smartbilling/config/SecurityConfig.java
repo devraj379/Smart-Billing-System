@@ -114,8 +114,17 @@ public class SecurityConfig {
         CorsConfiguration configuration =
                 new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:3000")
+        configuration.setAllowedOriginPatterns(
+                List.of(
+                        "http://localhost:*",
+                        "http://127.0.0.1:*",
+                        "http://192.168.*.*:*",
+                        "http://10.*.*.*:*",
+                        "http://172.*.*.*:*",
+                        "https://*.trycloudflare.com",
+                        "https://*.ngrok-free.app",
+                        "https://*.ngrok.io"
+                )
         );
 
         configuration.setAllowedMethods(
@@ -123,6 +132,7 @@ public class SecurityConfig {
                         "GET",
                         "POST",
                         "PUT",
+                        "PATCH",
                         "DELETE",
                         "OPTIONS"
                 )
@@ -132,7 +142,8 @@ public class SecurityConfig {
                 List.of(
                         "Authorization",
                         "Content-Type",
-                        "Accept"
+                        "Accept",
+                        "X-Requested-With"
                 )
         );
 

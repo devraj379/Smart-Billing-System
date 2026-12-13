@@ -124,9 +124,8 @@ html[data-theme="dark"] .overview-date-title h1,
 html[data-theme="dark"] .section-header h3,
 html[data-theme="dark"] .card-info h3,
 html[data-theme="dark"] .dashboard-card h2,
-html[data-theme="dark"] .calendar-card-header h3,
-html[data-theme="dark"] .calendar-month-bar span,
-html[data-theme="dark"] .quick-links-card h3 {
+html[data-theme="dark"] .quick-links-card h3,
+html[data-theme="dark"] .quick-links-card h4 {
     color: #f1f5f9;
 }
 

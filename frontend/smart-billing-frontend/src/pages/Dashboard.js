@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     FiCalendar,
-    FiChevronLeft,
     FiChevronRight,
     FiPlus,
     FiRefreshCw,
@@ -29,15 +28,6 @@ import api from "../services/api";
 
 import "../styles/Dashboard.css";
 
-const WEEKDAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
-
-const toDateKey = (date) => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-};
-
 const Dashboard = () => {
     const navigate = useNavigate();
 
@@ -60,13 +50,6 @@ const Dashboard = () => {
     const [refreshing, setRefreshing] = useState(false);
     const [lastUpdated, setLastUpdated] = useState(null);
     const { isDark } = useTheme();
-
-    // Interactive Calendar State
-    const today = useMemo(() => new Date(), []);
-    const [calendarMonth, setCalendarMonth] = useState(
-        () => new Date(today.getFullYear(), today.getMonth(), 1)
-    );
-    const [selectedDateKey, setSelectedDateKey] = useState(null);
 
     useEffect(() => {
         refreshDashboard();
@@ -161,52 +144,9 @@ const Dashboard = () => {
         return `payment-status ${status.toLowerCase()}`;
     };
 
-    // Calendar helpers
-    const billDateSet = useMemo(() => {
-        const set = new Set();
-        allBills.forEach((b) => {
-            if (b.billDate) {
-                set.add(toDateKey(new Date(b.billDate)));
-            }
-        });
-        return set;
-    }, [allBills]);
+    const displayedBills = allBills.slice(0, 6);
 
-    const displayedBills = useMemo(() => {
-        if (!selectedDateKey) {
-            return allBills.slice(0, 6);
-        }
-        return allBills.filter(
-            (b) => b.billDate && toDateKey(new Date(b.billDate)) === selectedDateKey
-        );
-    }, [allBills, selectedDateKey]);
-
-    const calendarCells = useMemo(() => {
-        const year = calendarMonth.getFullYear();
-        const month = calendarMonth.getMonth();
-        const firstDayOfWeek = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        const cells = [];
-        for (let i = 0; i < firstDayOfWeek; i += 1) {
-            cells.push(null);
-        }
-        for (let day = 1; day <= daysInMonth; day += 1) {
-            cells.push(new Date(year, month, day));
-        }
-        return cells;
-    }, [calendarMonth]);
-
-    const todayKey = toDateKey(today);
-    const isCurrentOrFutureMonth =
-        calendarMonth.getFullYear() > today.getFullYear() ||
-        (calendarMonth.getFullYear() === today.getFullYear() &&
-            calendarMonth.getMonth() >= today.getMonth());
-    const activeOverviewDate = selectedDateKey
-        ? new Date(`${selectedDateKey}T00:00:00`)
-        : today;
-
-    const overviewDateText = activeOverviewDate.toLocaleDateString("en-US", {
+    const overviewDateText = new Date().toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric"
@@ -222,205 +162,79 @@ const Dashboard = () => {
                 <div className="dashboard-content">
                     {error && <div className="dashboard-error">{error}</div>}
 
-                    <div className="workspace-layout">
-                        {/* Left Column: Primary CTA + Calendar + Quick Actions */}
-                        <div className="workspace-left-rail">
-                            <button
-                                type="button"
-                                className="primary-cta-button"
-                                onClick={() => navigate("/billing")}
-                            >
-                                <FiPlus size={17} />
-                                <span>New Bill (POS)</span>
-                            </button>
-
-                            <div className="calendar-card">
-                                <div className="calendar-card-header">
-                                    <span className="calendar-icon-tile">
-                                        <FiCalendar />
-                                    </span>
-                                    <h3>Billing Calendar</h3>
+                    <div className="workspace-main-column">
+                        <div className="overview-header-row">
+                            <div>
+                                <span className="overview-eyebrow">
+                                    Today&apos;s Overview
+                                </span>
+                                <div className="overview-date-title">
+                                    <h1>{overviewDateText}</h1>
+                                    <FiCalendar color="#0284c7" size={18} />
                                 </div>
-
-                                <div className="calendar-month-bar">
-                                    <button
-                                        type="button"
-                                        className="calendar-nav-btn"
-                                        aria-label="Previous month"
-                                        onClick={() =>
-                                            setCalendarMonth(
-                                                (prev) =>
-                                                    new Date(
-                                                        prev.getFullYear(),
-                                                        prev.getMonth() - 1,
-                                                        1
-                                                    )
-                                            )
-                                        }
-                                    >
-                                        <FiChevronLeft size={15} />
-                                    </button>
-                                    <span>
-                                        {calendarMonth.toLocaleDateString("en-US", {
-                                            month: "long",
-                                            year: "numeric"
-                                        })}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        className="calendar-nav-btn"
-                                        aria-label="Next month"
-                                        disabled={isCurrentOrFutureMonth}
-                                        onClick={() => {
-                                            if (isCurrentOrFutureMonth) return;
-                                            setCalendarMonth(
-                                                (prev) =>
-                                                    new Date(
-                                                        prev.getFullYear(),
-                                                        prev.getMonth() + 1,
-                                                        1
-                                                    )
-                                            );
-                                        }}
-                                    >
-                                        <FiChevronRight size={15} />
-                                    </button>
-                                </div>
-
-                                <div className="calendar-weekdays">
-                                    {WEEKDAYS.map((wd) => (
-                                        <span key={wd}>{wd}</span>
-                                    ))}
-                                </div>
-
-                                <div className="calendar-days-grid">
-                                    {calendarCells.map((cellDate, idx) => {
-                                        if (!cellDate) {
-                                            return <div key={`empty-${idx}`} />;
-                                        }
-                                        const key = toDateKey(cellDate);
-                                        const isFuture = key > todayKey;
-                                        const isToday = key === todayKey;
-                                        const isSelected = !isFuture && (
-                                            selectedDateKey
-                                                ? key === selectedDateKey
-                                                : isToday
-                                        );
-                                        const hasBills = !isFuture && billDateSet.has(key);
-
-                                        return (
-                                            <button
-                                                key={key}
-                                                type="button"
-                                                disabled={isFuture}
-                                                className={`calendar-day-btn${
-                                                    isFuture ? " future" : ""
-                                                }${isToday ? " today" : ""}${
-                                                    isSelected ? " selected" : ""
-                                                }`}
-                                                onClick={() => {
-                                                    if (isFuture) return;
-                                                    setSelectedDateKey((prev) =>
-                                                        prev === key ? null : key
-                                                    );
-                                                }}
-                                                title={
-                                                    isFuture
-                                                        ? "Future dates cannot be selected"
-                                                        : hasBills
-                                                          ? `Filter bills for ${key}`
-                                                          : key
-                                                }
-                                            >
-                                                {cellDate.getDate()}
-                                                {hasBills && (
-                                                    <span className="calendar-bill-dot" />
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-
-                                {selectedDateKey && (
-                                    <button
-                                        type="button"
-                                        className="calendar-reset-link"
-                                        onClick={() => setSelectedDateKey(null)}
-                                    >
-                                        Show All Recent Bills
-                                    </button>
+                                {lastUpdated && (
+                                    <small className="last-updated">
+                                        Last updated:{" "}
+                                        {lastUpdated.toLocaleTimeString("en-IN")}
+                                    </small>
                                 )}
                             </div>
 
-                            <div className="quick-links-card">
-                                <h4>Quick Actions</h4>
-                                <div className="quick-links-list">
-                                    <button
-                                        type="button"
-                                        className="quick-link-btn"
-                                        onClick={() => navigate("/products/add")}
-                                    >
-                                        <span><FiPackage /> Add Product</span>
-                                        <FiChevronRight />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="quick-link-btn"
-                                        onClick={() => navigate("/inventory")}
-                                    >
-                                        <span><FiClipboard /> Inventory Audit</span>
-                                        <FiChevronRight />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="quick-link-btn"
-                                        onClick={() => navigate("/reports")}
-                                    >
-                                        <span><FiBarChart2 /> Sales Reports</span>
-                                        <FiChevronRight />
-                                    </button>
-                                </div>
+                            <div className="overview-header-actions">
+                                <span className="bills-count-pill">
+                                    {dashboard.totalBills || 0} Total Bills
+                                </span>
+                                <button
+                                    type="button"
+                                    className="refresh-button"
+                                    onClick={refreshDashboard}
+                                    disabled={refreshing}
+                                >
+                                    <FiRefreshCw size={14} />
+                                    <span>
+                                        {refreshing ? "Refreshing..." : "Refresh"}
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="primary-cta-button compact"
+                                    onClick={() => navigate("/billing")}
+                                >
+                                    <FiPlus size={17} />
+                                    <span>New Bill (POS)</span>
+                                </button>
                             </div>
                         </div>
 
-                        {/* Right Column: Overview Strip, KPI Pills, Recent Bills & Chart */}
-                        <div className="workspace-main-column">
-                            <div className="overview-header-row">
-                                <div>
-                                    <span className="overview-eyebrow">
-                                        {selectedDateKey
-                                            ? "Selected Date Overview"
-                                            : "Today's Overview"}
-                                    </span>
-                                    <div className="overview-date-title">
-                                        <h1>{overviewDateText}</h1>
-                                        <FiCalendar color="#0284c7" size={18} />
-                                    </div>
-                                    {lastUpdated && (
-                                        <small className="last-updated">
-                                            Last updated:{" "}
-                                            {lastUpdated.toLocaleTimeString("en-IN")}
-                                        </small>
-                                    )}
-                                </div>
-
-                                <div className="overview-header-actions">
-                                    <span className="bills-count-pill">
-                                        {dashboard.totalBills || 0} Total Bills
-                                    </span>
-                                    <button
-                                        type="button"
-                                        className="refresh-button"
-                                        onClick={refreshDashboard}
-                                        disabled={refreshing}
-                                    >
-                                        <FiRefreshCw size={14} />
-                                        <span>
-                                            {refreshing ? "Refreshing..." : "Refresh"}
-                                        </span>
-                                    </button>
-                                </div>
+                        <div className="quick-links-card quick-links-horizontal">
+                            <h4>Quick Actions</h4>
+                            <div className="quick-links-list horizontal">
+                                <button
+                                    type="button"
+                                    className="quick-link-btn"
+                                    onClick={() => navigate("/products/add")}
+                                >
+                                    <span><FiPackage /> Add Product</span>
+                                    <FiChevronRight />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="quick-link-btn"
+                                    onClick={() => navigate("/inventory")}
+                                >
+                                    <span><FiClipboard /> Inventory Audit</span>
+                                    <FiChevronRight />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="quick-link-btn"
+                                    onClick={() => navigate("/reports")}
+                                >
+                                    <span><FiBarChart2 /> Sales Reports</span>
+                                    <FiChevronRight />
+                                </button>
                             </div>
+                        </div>
 
                             {/* KPI Cards */}
                             <div className="dashboard-cards">
@@ -496,20 +310,12 @@ const Dashboard = () => {
                                 </div>
                             </div>
 
-                            {/* Recent Bills / Selected Date Bills */}
+                            {/* Recent Bills */}
                             <div className="dashboard-section">
                                 <div className="section-header">
                                     <div>
-                                        <h3>
-                                            {selectedDateKey
-                                                ? `Bills on ${overviewDateText}`
-                                                : "Recent Bills"}
-                                        </h3>
-                                        <p>
-                                            {selectedDateKey
-                                                ? "Filtered transactions for the selected date"
-                                                : "Latest billing transactions"}
-                                        </p>
+                                        <h3>Recent Bills</h3>
+                                        <p>Latest billing transactions</p>
                                     </div>
                                     <button
                                         type="button"
@@ -527,11 +333,7 @@ const Dashboard = () => {
                                 ) : displayedBills.length === 0 ? (
                                     <div className="empty-section">
                                         <FiFileText size={28} color="#38bdf8" />
-                                        <span>
-                                            {selectedDateKey
-                                                ? `No bills recorded for ${overviewDateText}.`
-                                                : "No bills available yet."}
-                                        </span>
+                                        <span>No bills available yet.</span>
                                         <button
                                             type="button"
                                             className="empty-state-cta"
@@ -719,7 +521,6 @@ const Dashboard = () => {
                                 </div>
                             </div>
                         </div>
-                    </div>
                 </div>
             </div>
         </div>

@@ -41,7 +41,7 @@ services:
       context: ./frontend/smart-billing-frontend
       dockerfile: Dockerfile
       args:
-        REACT_APP_API_URL: http://localhost:8080/api
+        REACT_APP_API_URL: /api
     container_name: smart-billing-frontend
     restart: unless-stopped
     depends_on:
