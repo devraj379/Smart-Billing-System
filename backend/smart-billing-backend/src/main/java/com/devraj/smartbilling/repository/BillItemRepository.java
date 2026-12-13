@@ -20,6 +20,7 @@ public interface BillItemRepository extends JpaRepository<BillItem, Long> {
             )
             FROM BillItem bi
             WHERE bi.bill.paymentStatus = 'PAID'
+              AND bi.product IS NOT NULL
             GROUP BY bi.product.id, bi.product.name
             ORDER BY SUM(bi.quantity) DESC
             """)

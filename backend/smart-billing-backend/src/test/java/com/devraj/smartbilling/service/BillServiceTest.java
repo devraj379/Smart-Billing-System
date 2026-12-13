@@ -186,4 +186,73 @@ class BillServiceTest {
         assertEquals(new BigDecimal("0.00"), afterFull.getDueAmount());
         verify(paymentRepository, times(2)).save(any(Payment.class));
     }
+
+    @Test
+    @DisplayName("Should create bill mixing listed catalog product and unlisted custom POS item without deducting stock for custom item")
+    void shouldCreateBillWithCatalogAndCustomUnlistedItems() {
+        BillItemRequest catalogItem = new BillItemRequest();
+        catalogItem.setProductId(10L);
+        catalogItem.setQuantity(1);
+
+        BillItemRequest customItem = new BillItemRequest();
+        customItem.setProductId(null);
+        customItem.setCustomName("Carry Bag");
+        customItem.setCustomPrice(new BigDecimal("10.00"));
+        customItem.setGst(new BigDecimal("5"));
+        customItem.setQuantity(2);
+
+        BillRequest request = new BillRequest();
+        request.setCustomerId(1L);
+        request.setUserId(1L);
+        request.setPaymentMethod("CASH");
+        request.setDiscount(BigDecimal.ZERO);
+        request.setDiscountType(DiscountType.NONE);
+        request.setItems(List.of(catalogItem, customItem));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product));
+        when(billRepository.save(any(Bill.class))).thenAnswer(inv -> {
+            Bill b = inv.getArgument(0);
+            b.setId(106L);
+            return b;
+        });
+
+        BillResponse response = billService.createBill(request);
+
+        assertEquals(new BigDecimal("520.00"), response.getSubtotal());
+        assertEquals(new BigDecimal("1.00"), response.getGstAmount());
+        assertEquals(new BigDecimal("521.00"), response.getTotalAmount());
+        assertEquals(2, response.getItems().size());
+        assertEquals("Cotton Shirt", response.getItems().get(0).getProductName());
+        assertEquals(10L, response.getItems().get(0).getProductId());
+        assertNull(response.getItems().get(1).getProductId());
+        assertEquals("Carry Bag", response.getItems().get(1).getProductName());
+        assertEquals(new BigDecimal("21.00"), response.getItems().get(1).getTotal());
+
+        // Only catalog product triggers stock deduction and inventory log
+        verify(productRepository, times(1)).save(any(Product.class));
+        verify(inventoryRepository, times(1)).save(any(Inventory.class));
+    }
+
+    @Test
+    @DisplayName("Should reject unlisted custom item without item name")
+    void shouldRejectCustomItemWithoutName() {
+        BillItemRequest invalidCustomItem = new BillItemRequest();
+        invalidCustomItem.setProductId(null);
+        invalidCustomItem.setCustomName("   ");
+        invalidCustomItem.setCustomPrice(new BigDecimal("25.00"));
+        invalidCustomItem.setQuantity(1);
+
+        BillRequest request = new BillRequest();
+        request.setCustomerId(1L);
+        request.setUserId(1L);
+        request.setPaymentMethod("CASH");
+        request.setItems(List.of(invalidCustomItem));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        assertThrows(RuntimeException.class, () -> billService.createBill(request));
+    }
 }

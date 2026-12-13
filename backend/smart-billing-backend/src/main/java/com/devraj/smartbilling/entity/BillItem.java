@@ -23,8 +23,12 @@ public class BillItem {
     private Bill bill;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id", nullable = false)
+    @JoinColumn(name = "product_id", nullable = true)
     private Product product;
+
+    // Populated when billing an unlisted/custom item directly in POS without a Product SKU
+    @Column(name = "custom_product_name", length = 150)
+    private String customProductName;
 
     @Column(nullable = false)
     private Integer quantity;

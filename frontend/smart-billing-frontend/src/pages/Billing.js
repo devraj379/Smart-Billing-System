@@ -101,6 +101,15 @@ const Billing = () => {
     const [savingCustomer, setSavingCustomer] = useState(false);
     const [customerModalError, setCustomerModalError] = useState("");
 
+    // Unlisted / Direct Item Entry
+    const [showCustomItemForm, setShowCustomItemForm] = useState(false);
+    const [customItem, setCustomItem] = useState({
+        name: "",
+        price: "",
+        quantity: "1",
+        gst: "0"
+    });
+
     // ==============================
     // Load Customers & Products
     // ==============================
@@ -431,6 +440,14 @@ const Billing = () => {
 
                         }
 
+                        // Unlisted/custom items have no catalog stock cap
+                        if (item.isCustom) {
+                            setError("");
+                            return {
+                                ...item,
+                                quantity: requestedQuantity
+                            };
+                        }
 
                         const availableQuantity =
                             Number(
@@ -494,6 +511,80 @@ const Billing = () => {
                 )
         );
 
+    };
+
+    // ==============================
+    // Add Unlisted / Custom Item Directly
+    // ==============================
+
+    const handleAddCustomItem = (e) => {
+        e.preventDefault();
+        const trimmedName = customItem.name.trim();
+        const parsedPrice = Number(customItem.price);
+        const parsedQty = Number(customItem.quantity || 1);
+        const parsedGst = Number(customItem.gst || 0);
+
+        if (!trimmedName) {
+            setError("Please enter an item name for the unlisted item.");
+            return;
+        }
+        if (
+            customItem.price === "" ||
+            Number.isNaN(parsedPrice) ||
+            parsedPrice < 0
+        ) {
+            setError("Please enter a valid non-negative price for the unlisted item.");
+            return;
+        }
+        if (!Number.isInteger(parsedQty) || parsedQty < 1) {
+            setError("Quantity must be at least 1.");
+            return;
+        }
+        if (Number.isNaN(parsedGst) || parsedGst < 0 || parsedGst > 100) {
+            setError("GST % must be between 0 and 100.");
+            return;
+        }
+
+        const normalizedPrice = Number(parsedPrice.toFixed(2));
+        const normalizedGst = Number(parsedGst.toFixed(2));
+
+        setError("");
+        setCart((previousCart) => {
+            const matchingIndex = previousCart.findIndex(
+                (entry) =>
+                    entry.isCustom &&
+                    entry.name.toLowerCase() === trimmedName.toLowerCase() &&
+                    Number(entry.price) === normalizedPrice &&
+                    Number(entry.gst || 0) === normalizedGst
+            );
+
+            if (matchingIndex >= 0) {
+                return previousCart.map((entry, idx) =>
+                    idx === matchingIndex
+                        ? { ...entry, quantity: Number(entry.quantity || 0) + parsedQty }
+                        : entry
+                );
+            }
+
+            return [
+                ...previousCart,
+                {
+                    id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    isCustom: true,
+                    name: trimmedName,
+                    sku: "UNLISTED",
+                    price: normalizedPrice,
+                    discount: 0,
+                    discountType: "NONE",
+                    gst: normalizedGst,
+                    quantity: parsedQty,
+                    availableQuantity: null
+                }
+            ];
+        });
+
+        setSuccess(`Added "${trimmedName}" directly to bill.`);
+        setCustomItem({ name: "", price: "", quantity: "1", gst: "0" });
     };
 
 
@@ -817,18 +908,20 @@ const Billing = () => {
 
                     creditNote: estimatedDue > 0 && creditNote.trim() ? creditNote.trim() : null,
 
-                    items:
-                        cart.map(
-                            (item) => ({
-                                productId:
-                                    item.id,
-
-                                quantity:
-                                    Number(
-                                        item.quantity
-                                    )
-                            })
-                        )
+                    items: cart.map((item) =>
+                        item.isCustom
+                            ? {
+                                  productId: null,
+                                  customName: item.name,
+                                  customPrice: Number(item.price),
+                                  gst: Number(item.gst || 0),
+                                  quantity: Number(item.quantity)
+                              }
+                            : {
+                                  productId: item.id,
+                                  quantity: Number(item.quantity)
+                              }
+                    )
 
                 };
 
@@ -1083,6 +1176,89 @@ const Billing = () => {
                                 </select>
                             </div>
 
+                            {/* Direct Unlisted / Custom Item Entry */}
+                            <div className="custom-item-section">
+                                <div className="custom-item-header">
+                                    <span>📝 Product not in list? (Add little / unlisted item directly)</span>
+                                    <button
+                                        type="button"
+                                        className="custom-item-toggle-btn"
+                                        onClick={() => setShowCustomItemForm((prev) => !prev)}
+                                        data-testid="toggle-custom-item-btn"
+                                    >
+                                        {showCustomItemForm ? "Hide Form" : "+ Add Unlisted Item"}
+                                    </button>
+                                </div>
+
+                                {showCustomItemForm && (
+                                    <form className="custom-item-form" onSubmit={handleAddCustomItem}>
+                                        <div className="custom-item-field name-field">
+                                            <label>Item Name *</label>
+                                            <input
+                                                type="text"
+                                                placeholder="e.g. Carry Bag, Pin, Alteration"
+                                                value={customItem.name}
+                                                onChange={(e) =>
+                                                    setCustomItem((prev) => ({ ...prev, name: e.target.value }))
+                                                }
+                                                data-testid="custom-item-name"
+                                            />
+                                        </div>
+
+                                        <div className="custom-item-field">
+                                            <label>Price (₹) *</label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                placeholder="₹0.00"
+                                                value={customItem.price}
+                                                onChange={(e) =>
+                                                    setCustomItem((prev) => ({ ...prev, price: e.target.value }))
+                                                }
+                                                data-testid="custom-item-price"
+                                            />
+                                        </div>
+
+                                        <div className="custom-item-field">
+                                            <label>Qty</label>
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                value={customItem.quantity}
+                                                onChange={(e) =>
+                                                    setCustomItem((prev) => ({ ...prev, quantity: e.target.value }))
+                                                }
+                                                data-testid="custom-item-qty"
+                                            />
+                                        </div>
+
+                                        <div className="custom-item-field">
+                                            <label>GST %</label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                step="0.01"
+                                                value={customItem.gst}
+                                                onChange={(e) =>
+                                                    setCustomItem((prev) => ({ ...prev, gst: e.target.value }))
+                                                }
+                                                data-testid="custom-item-gst"
+                                            />
+                                        </div>
+
+                                        <button
+                                            type="submit"
+                                            className="custom-item-add-btn"
+                                            data-testid="add-custom-item-submit"
+                                        >
+                                            + Add to Bill
+                                        </button>
+                                    </form>
+                                )}
+                            </div>
+
 
                             {/* =========================
                                 Scanner
@@ -1219,28 +1395,23 @@ const Billing = () => {
                                                                 <td>
 
                                                                     <strong>
-                                                                        {
-                                                                            item.name
-                                                                        }
+                                                                        {item.name}
                                                                     </strong>
 
-
-                                                                    <small>
-                                                                        {
-                                                                            item.sku
-                                                                        }
-                                                                    </small>
-
-
-                                                                    <small
-                                                                        className="available-stock"
-                                                                    >
-                                                                        Available:
-                                                                        {" "}
-                                                                        {
-                                                                            item.availableQuantity
-                                                                        }
-                                                                    </small>
+                                                                    {item.isCustom ? (
+                                                                        <small className="custom-item-badge">
+                                                                            Unlisted Item • Direct Bill
+                                                                        </small>
+                                                                    ) : (
+                                                                        <>
+                                                                            <small>
+                                                                                {item.sku}
+                                                                            </small>
+                                                                            <small className="available-stock">
+                                                                                Available: {item.availableQuantity}
+                                                                            </small>
+                                                                        </>
+                                                                    )}
 
                                                                 </td>
 
@@ -1284,7 +1455,9 @@ const Billing = () => {
                                                                         type="number"
                                                                         min="1"
                                                                         max={
-                                                                            item.availableQuantity
+                                                                            item.isCustom
+                                                                                ? undefined
+                                                                                : item.availableQuantity
                                                                         }
                                                                         value={
                                                                             item.quantity

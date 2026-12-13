@@ -163,289 +163,28 @@ public class BillService {
 
         List<BillItem> billItems = new ArrayList<>();
 
-        // 5. Process each product
+        // 5. Process each item (catalog product OR direct unlisted POS item)
         for (BillItemRequest itemRequest : request.getItems()) {
-
-            Product product = productRepository.findById(itemRequest.getProductId())
-                    .orElseThrow(() ->
-                            new RuntimeException(
-                                    "Product not found with id: "
-                                            + itemRequest.getProductId()
-                            ));
-
-            int requestedQuantity = itemRequest.getQuantity();
-
+            int requestedQuantity = itemRequest.getQuantity() != null
+                    ? itemRequest.getQuantity()
+                    : 0;
             if (requestedQuantity <= 0) {
-                throw new RuntimeException(
-                        "Quantity must be greater than zero for product: "
-                                + product.getName()
-                );
+                throw new RuntimeException("Quantity must be greater than zero");
             }
 
-            // 6. Check stock
-            if (product.getQuantity() < requestedQuantity) {
-                throw new RuntimeException(
-                        "Insufficient stock for product: "
-                                + product.getName()
-                                + ". Available: "
-                                + product.getQuantity()
-                );
-            }
-
-            // 6. Calculate product discount
-            // 6. Calculate product discount
-
-            BigDecimal originalPrice =
-                    product.getPrice();
-
-            BigDecimal productDiscount =
-                    product.getDiscount() != null
-                            ? product.getDiscount()
-                            : BigDecimal.ZERO;
-
-            DiscountType productDiscountType =
-                    product.getDiscountType() != null
-                            ? product.getDiscountType()
-                            : DiscountType.NONE;
-
-            BigDecimal productDiscountAmount =
-                    BigDecimal.ZERO;
-
-            BigDecimal unitPriceAfterDiscount =
-                    originalPrice;
-
-
-            switch (productDiscountType) {
-
-                case PERCENTAGE:
-
-                    if (productDiscount.compareTo(
-                            BigDecimal.ZERO
-                    ) > 0) {
-
-                        if (productDiscount.compareTo(
-                                BigDecimal.valueOf(100)
-                        ) > 0) {
-
-                            throw new RuntimeException(
-                                    "Product percentage discount cannot exceed 100% for: "
-                                            + product.getName()
-                            );
-                        }
-
-                        productDiscountAmount =
-                                originalPrice
-                                        .multiply(productDiscount)
-                                        .divide(
-                                                BigDecimal.valueOf(100),
-                                                2,
-                                                RoundingMode.HALF_UP
-                                        );
-
-                        unitPriceAfterDiscount =
-                                originalPrice.subtract(
-                                        productDiscountAmount
-                                );
-                    }
-
-                    break;
-
-
-                case FIXED:
-
-                    productDiscountAmount =
-                            productDiscount;
-
-                    unitPriceAfterDiscount =
-                            originalPrice.subtract(
-                                    productDiscountAmount
-                            );
-
-                    break;
-
-
-                case NONE:
-
-                default:
-
-                    productDiscountAmount =
-                            BigDecimal.ZERO;
-
-                    unitPriceAfterDiscount =
-                            originalPrice;
-
-                    break;
-            }
-
-
-// Prevent negative selling price
-
-            if (
-                    unitPriceAfterDiscount.compareTo(
-                            BigDecimal.ZERO
-                    ) < 0
-            ) {
-
-                throw new RuntimeException(
-                        "Discount cannot be greater than product price for: "
-                                + product.getName()
-                );
-            }
-
-
-// Normalize values
-
-            originalPrice =
-                    originalPrice.setScale(
-                            2,
-                            RoundingMode.HALF_UP
-                    );
-
-            productDiscount =
-                    productDiscount.setScale(
-                            2,
-                            RoundingMode.HALF_UP
-                    );
-
-            productDiscountAmount =
-                    productDiscountAmount.setScale(
-                            2,
-                            RoundingMode.HALF_UP
-                    );
-
-            unitPriceAfterDiscount =
-                    unitPriceAfterDiscount.setScale(
-                            2,
-                            RoundingMode.HALF_UP
-                    );
-
-
-
-// Calculate item subtotal
-
-            BigDecimal itemSubtotal =
-                    unitPriceAfterDiscount
-                            .multiply(
-                                    BigDecimal.valueOf(
-                                            requestedQuantity
-                                    )
-                            );
-
-
-// GST
-
-            BigDecimal gstRate =
-                    product.getGst() != null
-                            ? product.getGst()
-                            : BigDecimal.ZERO;
-
-            BigDecimal itemGst =
-                    itemSubtotal
-                            .multiply(gstRate)
-                            .divide(
-                                    BigDecimal.valueOf(100),
-                                    2,
-                                    RoundingMode.HALF_UP
-                            );
-
-
-// Final item total
-
-            BigDecimal itemTotal =
-                    itemSubtotal.add(itemGst);
-
-
-// Add to bill totals
-
-            subtotal =
-                    subtotal.add(itemSubtotal);
-
-            gstAmount =
-                    gstAmount.add(itemGst);
-
-
-// Create BillItem
-
-            BillItem billItem =
-                    new BillItem();
+            BillItem billItem = itemRequest.getProductId() != null
+                    ? processCatalogItem(itemRequest.getProductId(), requestedQuantity, invoiceNumber)
+                    : processCustomItem(itemRequest, requestedQuantity);
 
             billItem.setBill(bill);
-
-            billItem.setProduct(product);
-
-            billItem.setQuantity(
-                    requestedQuantity
-            );
-
-
-// Original price before product discount
-            billItem.setOriginalPrice(
-                    originalPrice
-            );
-
-
-// Product discount value
-// Example: 15 for 15%
-            billItem.setDiscount(
-                    productDiscount
-            );
-
-
-// Product discount type
-// NONE / PERCENTAGE / FIXED
-            billItem.setDiscountType(
-                    productDiscountType
-            );
-
-
-// Actual discount amount in rupees
-// Example: ₹74.85
-            billItem.setDiscountAmount(
-                    productDiscountAmount
-            );
-
-
-// Final selling price after product discount
-            billItem.setPrice(
-                    unitPriceAfterDiscount
-            );
-
-
-// GST
-            billItem.setGst(
-                    gstRate
-            );
-
-
-// Final item total
-            billItem.setTotal(
-                    itemTotal.setScale(
-                            2,
-                            RoundingMode.HALF_UP
-                    )
-            );
-
-
             billItems.add(billItem);
 
+            BigDecimal itemSubtotal = billItem.getPrice()
+                    .multiply(BigDecimal.valueOf(requestedQuantity));
+            BigDecimal itemGst = billItem.getTotal().subtract(itemSubtotal);
 
-
-            // 8. Reduce product stock
-            product.setQuantity(
-                    product.getQuantity() - requestedQuantity
-            );
-
-            productRepository.save(product);
-
-            // 9. Inventory SALE record
-            Inventory inventory = new Inventory();
-
-            inventory.setProduct(product);
-            inventory.setQuantity(requestedQuantity);
-            inventory.setType("SALE");
-            inventory.setReference(invoiceNumber);
-
-            inventoryRepository.save(inventory);
+            subtotal = subtotal.add(itemSubtotal);
+            gstAmount = gstAmount.add(itemGst);
         }
 
         // 10. Validate discount
@@ -615,6 +354,156 @@ public class BillService {
         return buildBillResponse(savedBill, billItems, payment);
     }
 
+    private BillItem processCatalogItem(
+            Long productId,
+            int requestedQuantity,
+            String invoiceNumber) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found with id: " + productId));
+
+        if (product.getQuantity() < requestedQuantity) {
+            throw new RuntimeException(
+                    "Insufficient stock for product: " + product.getName()
+                            + ". Available: " + product.getQuantity()
+            );
+        }
+
+        BigDecimal originalPrice = product.getPrice();
+        BigDecimal productDiscount = product.getDiscount() != null
+                ? product.getDiscount()
+                : BigDecimal.ZERO;
+        DiscountType productDiscountType = product.getDiscountType() != null
+                ? product.getDiscountType()
+                : DiscountType.NONE;
+
+        BigDecimal productDiscountAmount = BigDecimal.ZERO;
+        BigDecimal unitPriceAfterDiscount = originalPrice;
+
+        switch (productDiscountType) {
+            case PERCENTAGE -> {
+                if (productDiscount.compareTo(BigDecimal.ZERO) > 0) {
+                    if (productDiscount.compareTo(BigDecimal.valueOf(100)) > 0) {
+                        throw new RuntimeException(
+                                "Product percentage discount cannot exceed 100% for: " + product.getName()
+                        );
+                    }
+                    productDiscountAmount = originalPrice
+                            .multiply(productDiscount)
+                            .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    unitPriceAfterDiscount = originalPrice.subtract(productDiscountAmount);
+                }
+            }
+            case FIXED -> {
+                productDiscountAmount = productDiscount;
+                unitPriceAfterDiscount = originalPrice.subtract(productDiscountAmount);
+            }
+            case NONE -> {
+                productDiscountAmount = BigDecimal.ZERO;
+                unitPriceAfterDiscount = originalPrice;
+            }
+        }
+
+        if (unitPriceAfterDiscount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new RuntimeException(
+                    "Discount cannot be greater than product price for: " + product.getName()
+            );
+        }
+
+        BigDecimal gstRate = product.getGst() != null ? product.getGst() : BigDecimal.ZERO;
+        BillItem billItem = buildFinalizedBillItem(
+                product,
+                null,
+                requestedQuantity,
+                originalPrice,
+                productDiscount,
+                productDiscountType,
+                productDiscountAmount,
+                unitPriceAfterDiscount,
+                gstRate
+        );
+
+        // Update catalog stock & write inventory movement
+        product.setQuantity(product.getQuantity() - requestedQuantity);
+        productRepository.save(product);
+
+        Inventory inventory = new Inventory();
+        inventory.setProduct(product);
+        inventory.setQuantity(requestedQuantity);
+        inventory.setType("SALE");
+        inventory.setReference(invoiceNumber);
+        inventoryRepository.save(inventory);
+
+        return billItem;
+    }
+
+    private BillItem processCustomItem(BillItemRequest itemRequest, int requestedQuantity) {
+        String customName = itemRequest.getCustomName() != null
+                ? itemRequest.getCustomName().trim()
+                : "";
+        if (customName.isBlank()) {
+            throw new RuntimeException("Item name is required for an unlisted item");
+        }
+
+        BigDecimal customPrice = itemRequest.getCustomPrice();
+        if (customPrice == null || customPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new RuntimeException("Valid non-negative price is required for: " + customName);
+        }
+
+        BigDecimal gstRate = itemRequest.getGst() != null ? itemRequest.getGst() : BigDecimal.ZERO;
+        if (gstRate.compareTo(BigDecimal.ZERO) < 0 || gstRate.compareTo(BigDecimal.valueOf(100)) > 0) {
+            throw new RuntimeException("GST must be between 0% and 100% for: " + customName);
+        }
+
+        return buildFinalizedBillItem(
+                null,
+                customName,
+                requestedQuantity,
+                customPrice,
+                BigDecimal.ZERO,
+                DiscountType.NONE,
+                BigDecimal.ZERO,
+                customPrice,
+                gstRate
+        );
+    }
+
+    private BillItem buildFinalizedBillItem(
+            Product product,
+            String customProductName,
+            int quantity,
+            BigDecimal originalPrice,
+            BigDecimal discount,
+            DiscountType discountType,
+            BigDecimal discountAmount,
+            BigDecimal unitPriceAfterDiscount,
+            BigDecimal gstRate) {
+
+        BigDecimal normalizedOriginal = originalPrice.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal normalizedDiscount = discount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal normalizedDiscountAmount = discountAmount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal normalizedSellingPrice = unitPriceAfterDiscount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal normalizedGst = gstRate.setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal itemSubtotal = normalizedSellingPrice.multiply(BigDecimal.valueOf(quantity));
+        BigDecimal itemGst = itemSubtotal
+                .multiply(normalizedGst)
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        BigDecimal itemTotal = itemSubtotal.add(itemGst).setScale(2, RoundingMode.HALF_UP);
+
+        BillItem billItem = new BillItem();
+        billItem.setProduct(product);
+        billItem.setCustomProductName(customProductName);
+        billItem.setQuantity(quantity);
+        billItem.setOriginalPrice(normalizedOriginal);
+        billItem.setDiscount(normalizedDiscount);
+        billItem.setDiscountType(discountType);
+        billItem.setDiscountAmount(normalizedDiscountAmount);
+        billItem.setPrice(normalizedSellingPrice);
+        billItem.setGst(normalizedGst);
+        billItem.setTotal(itemTotal);
+        return billItem;
+    }
+
     private String generateInvoiceNumber() {
 
         String timestamp = LocalDateTime.now()
@@ -631,11 +520,15 @@ public class BillService {
         List<BillItemResponse> itemResponses = new ArrayList<>();
 
         for (BillItem item : billItems) {
+            Long itemProductId = item.getProduct() != null ? item.getProduct().getId() : null;
+            String itemProductName = item.getProduct() != null
+                    ? item.getProduct().getName()
+                    : item.getCustomProductName();
 
             BillItemResponse response =
                     BillItemResponse.builder()
-                            .productId(item.getProduct().getId())
-                            .productName(item.getProduct().getName())
+                            .productId(itemProductId)
+                            .productName(itemProductName)
                             .quantity(item.getQuantity())
 
                             .originalPrice(

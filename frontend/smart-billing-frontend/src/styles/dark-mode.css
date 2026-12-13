@@ -336,13 +336,34 @@ html[data-theme="dark"] .bills-filters button:hover {
     color: #ffffff;
 }
 
-html[data-theme="dark"] .quick-product-picker {
+html[data-theme="dark"] .quick-product-picker,
+html[data-theme="dark"] .custom-item-section {
     background: #162033;
     border-color: #1e3a5f;
 }
 
-html[data-theme="dark"] .quick-product-picker label {
+html[data-theme="dark"] .quick-product-picker label,
+html[data-theme="dark"] .custom-item-header span {
     color: #7dd3fc;
+}
+
+html[data-theme="dark"] .custom-item-form {
+    border-top-color: #334155;
+}
+
+html[data-theme="dark"] .custom-item-field label {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .custom-item-toggle-btn,
+html[data-theme="dark"] .custom-item-badge {
+    background: rgba(14, 165, 233, 0.2);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .custom-item-toggle-btn:hover {
+    background: rgba(14, 165, 233, 0.34);
 }
 
 html[data-theme="dark"] .payment-mode-tab:not(.active) {
